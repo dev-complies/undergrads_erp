@@ -115,6 +115,55 @@ export async function POST(request: Request) {
       );
     }
 
+    // Verify membership status and portal-to-role match in Supabase
+    const { data: membership } = await supabase
+      .from("organization_memberships")
+      .select("id, organization_id, status")
+      .eq("user_id", data.user.id)
+      .maybeSingle();
+
+    if (!membership || membership.status !== "active") {
+      await supabase.auth.signOut();
+      return NextResponse.json(
+        { error: "Your account is deactivated. Contact Super Admin." },
+        { status: 403 }
+      );
+    }
+
+    const { data: memberRoles } = await supabase
+      .from("membership_roles")
+      .select("role:roles(slug, name)")
+      .eq("membership_id", membership.id);
+
+    const roleInfo = (memberRoles?.[0] as unknown as {
+      role?: { slug: string; name: string };
+    })?.role;
+
+    if (portal && PORTAL_ALLOWED_SLUGS[portal] && roleInfo) {
+      const rule = PORTAL_ALLOWED_SLUGS[portal];
+      if (!rule.slugs.includes(roleInfo.slug)) {
+        await supabase.auth.signOut();
+        const correctTab =
+          Object.values(PORTAL_ALLOWED_SLUGS).find((r) =>
+            r.slugs.includes(roleInfo.slug)
+          )?.label ?? roleInfo.name;
+        return NextResponse.json(
+          {
+            error: `This account belongs to ${roleInfo.name}. Please switch to the ${correctTab} tab to sign in.`,
+          },
+          { status: 403 }
+        );
+      }
+    }
+
+    await supabase.from("audit_logs").insert({
+      organization_id: membership.organization_id,
+      actor_membership_id: membership.id,
+      action: "auth.login",
+      entity_type: "session",
+      summary: `${data.user.email} signed into UnderGrads OS`,
+    });
+
     return NextResponse.json({ ok: true, user: { id: data.user.id, email: data.user.email } });
   } catch {
     return NextResponse.json(

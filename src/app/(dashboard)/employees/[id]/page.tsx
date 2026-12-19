@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { requirePermission } from "@/lib/auth/session";
-import { getDemoStore } from "@/lib/demo/store";
+import { getWorkspaceData } from "@/lib/data/workspace";
 import { EmployeeProfileClient } from "@/components/employees/employee-profile-client";
 
 export default async function EmployeeDetailPage({
@@ -10,7 +10,7 @@ export default async function EmployeeDetailPage({
 }) {
   const session = await requirePermission("employees.read");
   const { id } = await params;
-  const store = getDemoStore();
+  const store = await getWorkspaceData(session);
 
   const employee = store.employees.find((e) => e.id === id);
   if (!employee) {

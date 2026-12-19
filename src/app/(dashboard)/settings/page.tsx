@@ -1,10 +1,10 @@
 import { requirePermission } from "@/lib/auth/session";
-import { getDemoStore } from "@/lib/demo/store";
+import { getWorkspaceData } from "@/lib/data/workspace";
 import { SettingsClient } from "@/components/settings/settings-client";
 
 export default async function SettingsPage() {
-  await requirePermission("settings.manage");
-  const store = getDemoStore();
+  const session = await requirePermission("settings.manage");
+  const store = await getWorkspaceData(session);
 
   return (
     <SettingsClient

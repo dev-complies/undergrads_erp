@@ -1,10 +1,10 @@
 import { requirePermission } from "@/lib/auth/session";
-import { getDemoStore } from "@/lib/demo/store";
+import { getWorkspaceData } from "@/lib/data/workspace";
 import { AuditLogsClient } from "@/components/audit/audit-logs-client";
 
 export default async function ActivityLogPage() {
-  await requirePermission("audit_logs.read");
-  const store = getDemoStore();
+  const session = await requirePermission("audit_logs.read");
+  const store = await getWorkspaceData(session);
 
   return (
     <AuditLogsClient

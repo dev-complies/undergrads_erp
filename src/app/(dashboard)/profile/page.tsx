@@ -1,11 +1,11 @@
 import { notFound } from "next/navigation";
 import { requireSession } from "@/lib/auth/session";
-import { getDemoStore } from "@/lib/demo/store";
+import { getWorkspaceData } from "@/lib/data/workspace";
 import { EmployeeProfileClient } from "@/components/employees/employee-profile-client";
 
 export default async function MyProfilePage() {
   const session = await requireSession();
-  const store = getDemoStore();
+  const store = await getWorkspaceData(session);
 
   const employee = store.employees.find((e) => e.id === session.employee_id);
   if (!employee) {

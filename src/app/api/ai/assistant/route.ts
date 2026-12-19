@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getSession } from "@/lib/auth/session";
-import { getDemoStore } from "@/lib/demo/store";
+import { getWorkspaceData } from "@/lib/data/workspace";
 import {
   buildAuthorizedVectorIndex,
   generateRagAnswer,
@@ -28,7 +28,7 @@ export async function POST(request: Request) {
       );
     }
 
-    const store = getDemoStore();
+    const store = await getWorkspaceData(session);
     const index = buildAuthorizedVectorIndex(store, session);
     const sources = searchVectorIndex(index, parsed.data.query, 4);
     const { answer, mode } = await generateRagAnswer(

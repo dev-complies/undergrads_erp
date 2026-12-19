@@ -12,7 +12,7 @@
  */
 
 import { hasPermission } from "@/lib/rbac/permissions";
-import type { DemoStoreState } from "@/lib/demo/store";
+import type { WorkspaceSnapshot } from "@/lib/data/workspace";
 import type { SessionContext } from "@/types/database";
 
 export interface VectorDocument {
@@ -82,7 +82,7 @@ export function cosineSimilarity(
  * Builds an RBAC-filtered vector index from live ERP state.
  */
 export function buildAuthorizedVectorIndex(
-  store: DemoStoreState,
+  store: WorkspaceSnapshot,
   session: SessionContext
 ): VectorDocument[] {
   const docs: VectorDocument[] = [];

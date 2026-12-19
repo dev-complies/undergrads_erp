@@ -1,11 +1,11 @@
 import { requirePermission } from "@/lib/auth/session";
-import { getDemoStore } from "@/lib/demo/store";
+import { getWorkspaceData } from "@/lib/data/workspace";
 import { forecastEmployeeWorkload } from "@/lib/ai/workload-forecasting";
 import { ForecastingClient } from "@/components/ai/forecasting-client";
 
 export default async function ForecastingPage() {
-  await requirePermission("employees.read");
-  const store = getDemoStore();
+  const session = await requirePermission("employees.read");
+  const store = await getWorkspaceData(session);
 
   const activeEmployees = store.employees.filter(
     (e) => e.employment_status !== "terminated"

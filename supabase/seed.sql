@@ -42,6 +42,15 @@ INSERT INTO public.roles (id, organization_id, slug, name, description, is_syste
   ('22222222-2222-4222-8222-222222222202', '11111111-1111-4111-8111-111111111111', 'associate', 'Associate', 'Access personal dashboard, directory, and permitted profile fields.', true, 40)
 ON CONFLICT (organization_id, slug) DO NOTHING;
 
+-- Map all permissions to Super Admin, and employees.read to Associate
+INSERT INTO public.role_permissions (role_id, permission_id)
+SELECT '22222222-2222-4222-8222-222222222201', id FROM public.permissions
+ON CONFLICT DO NOTHING;
+
+INSERT INTO public.role_permissions (role_id, permission_id)
+SELECT '22222222-2222-4222-8222-222222222202', id FROM public.permissions WHERE code = 'employees.read'
+ON CONFLICT DO NOTHING;
+
 -- Default Departments
 INSERT INTO public.departments (organization_id, name, code, description) VALUES
   ('11111111-1111-4111-8111-111111111111', 'Management', 'MGT', 'Executive leadership and agency strategy'),

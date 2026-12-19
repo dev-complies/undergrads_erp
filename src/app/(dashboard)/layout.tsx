@@ -1,5 +1,5 @@
 import { requireSession } from "@/lib/auth/session";
-import { getDemoStore } from "@/lib/demo/store";
+import { getWorkspaceData } from "@/lib/data/workspace";
 import { AppShell } from "@/components/layout/app-shell";
 
 export default async function DashboardLayout({
@@ -8,11 +8,9 @@ export default async function DashboardLayout({
   children: React.ReactNode;
 }) {
   const session = await requireSession();
-  const store = getDemoStore();
+  const store = await getWorkspaceData(session);
 
-  const notifications = store.notifications.filter(
-    (n) => n.recipient_membership_id === session.membership_id
-  );
+  const notifications = store.notifications;
 
   const employees = store.employees.map((e) => ({
     id: e.id,

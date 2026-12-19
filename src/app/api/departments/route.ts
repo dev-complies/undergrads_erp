@@ -1,6 +1,9 @@
 import { NextResponse } from "next/server";
 import { getSession } from "@/lib/auth/session";
 import { hasPermission } from "@/lib/rbac/permissions";
+import { isDemoMode } from "@/lib/supabase/config";
+import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { getWorkspaceData, recordAuditLog } from "@/lib/data/workspace";
 import { appendDemoAuditLog, getDemoStore } from "@/lib/demo/store";
 import { departmentSchema } from "@/lib/validations/schemas";
 
@@ -9,8 +12,8 @@ export async function GET() {
   if (!session) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
-  const store = getDemoStore();
-  return NextResponse.json({ departments: store.departments });
+  const data = await getWorkspaceData(session);
+  return NextResponse.json({ departments: data.departments });
 }
 
 export async function POST(request: Request) {
@@ -35,37 +38,69 @@ export async function POST(request: Request) {
       );
     }
 
-    const store = getDemoStore();
-    if (
-      store.departments.some(
-        (d) =>
-          d.name.toLowerCase() === parsed.data.name.toLowerCase() ||
-          d.code.toLowerCase() === parsed.data.code.toLowerCase()
-      )
-    ) {
+    if (isDemoMode()) {
+      const store = getDemoStore();
+      if (
+        store.departments.some(
+          (d) =>
+            d.name.toLowerCase() === parsed.data.name.toLowerCase() ||
+            d.code.toLowerCase() === parsed.data.code.toLowerCase()
+        )
+      ) {
+        return NextResponse.json(
+          { error: "A department with this name or code already exists." },
+          { status: 409 }
+        );
+      }
+
+      const dept = {
+        id: `dept-${Date.now()}`,
+        organization_id: store.organization.id,
+        name: parsed.data.name,
+        code: parsed.data.code,
+        description: parsed.data.description || null,
+        lead_membership_id: parsed.data.lead_membership_id || null,
+        status: "active" as const,
+        created_at: new Date().toISOString(),
+        updated_at: new Date().toISOString(),
+      };
+
+      store.departments.push(dept);
+
+      appendDemoAuditLog({
+        actor_membership_id: session.membership_id,
+        actor_name: session.full_name,
+        action: "department.created",
+        entity_type: "department",
+        entity_id: dept.id,
+        summary: `Created department ${dept.name} (${dept.code})`,
+      });
+
+      return NextResponse.json({ department: dept }, { status: 201 });
+    }
+
+    const supabase = await createSupabaseServerClient();
+    const { data: dept, error } = await supabase
+      .from("departments")
+      .insert({
+        organization_id: session.organization_id,
+        name: parsed.data.name,
+        code: parsed.data.code,
+        description: parsed.data.description || null,
+        lead_membership_id: parsed.data.lead_membership_id || null,
+        status: "active",
+      })
+      .select("*")
+      .single();
+
+    if (error || !dept) {
       return NextResponse.json(
-        { error: "A department with this name or code already exists." },
+        { error: error?.message ?? "Unable to create department" },
         { status: 409 }
       );
     }
 
-    const dept = {
-      id: `dept-${Date.now()}`,
-      organization_id: store.organization.id,
-      name: parsed.data.name,
-      code: parsed.data.code,
-      description: parsed.data.description || null,
-      lead_membership_id: parsed.data.lead_membership_id || null,
-      status: "active" as const,
-      created_at: new Date().toISOString(),
-      updated_at: new Date().toISOString(),
-    };
-
-    store.departments.push(dept);
-
-    appendDemoAuditLog({
-      actor_membership_id: session.membership_id,
-      actor_name: session.full_name,
+    await recordAuditLog(session, {
       action: "department.created",
       entity_type: "department",
       entity_id: dept.id,

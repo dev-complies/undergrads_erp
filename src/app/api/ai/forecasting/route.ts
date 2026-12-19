@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { getSession } from "@/lib/auth/session";
 import { hasPermission } from "@/lib/rbac/permissions";
-import { getDemoStore } from "@/lib/demo/store";
+import { getWorkspaceData } from "@/lib/data/workspace";
 import { forecastEmployeeWorkload } from "@/lib/ai/workload-forecasting";
 
 export async function GET(request: Request) {
@@ -18,7 +18,7 @@ export async function GET(request: Request) {
   const horizon: 7 | 14 | 30 =
     horizonParam === 7 ? 7 : horizonParam === 30 ? 30 : 14;
 
-  const store = getDemoStore();
+  const store = await getWorkspaceData(session);
   const activeEmployees = store.employees.filter(
     (e) => e.employment_status !== "terminated"
   );

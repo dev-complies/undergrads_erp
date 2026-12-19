@@ -1,12 +1,12 @@
 import { Suspense } from "react";
 import { requirePermission } from "@/lib/auth/session";
-import { getDemoStore } from "@/lib/demo/store";
+import { getWorkspaceData } from "@/lib/data/workspace";
 import { hasPermission } from "@/lib/rbac/permissions";
 import { EmployeeDirectoryClient } from "@/components/employees/employee-directory-client";
 
 export default async function EmployeesPage() {
   const session = await requirePermission("employees.read");
-  const store = getDemoStore();
+  const store = await getWorkspaceData(session);
 
   return (
     <Suspense fallback={<div className="text-xs text-muted-foreground">Loading directory...</div>}>
