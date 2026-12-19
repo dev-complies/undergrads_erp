@@ -6,14 +6,12 @@ import { Command } from "cmdk";
 import {
   Activity,
   Bell,
-  Bot,
   Building2,
   HelpCircle,
   LayoutDashboard,
   Search,
   Settings,
   Shield,
-  TrendingUp,
   User,
   Users,
 } from "lucide-react";
@@ -116,22 +114,6 @@ export function CommandPalette({
               >
                 <Building2 className="h-3.5 w-3.5 text-muted-foreground" />
                 <span>Departments</span>
-              </Command.Item>
-              {can("employees.read") && (
-                <Command.Item
-                  onSelect={() => navigate("/forecasting")}
-                  className="flex cursor-pointer items-center gap-2.5 rounded-md px-2.5 py-2 text-[13px] text-foreground aria-selected:bg-muted"
-                >
-                  <TrendingUp className="h-3.5 w-3.5 text-muted-foreground" />
-                  <span>AI Workload Forecasting</span>
-                </Command.Item>
-              )}
-              <Command.Item
-                onSelect={() => navigate("/assistant")}
-                className="flex cursor-pointer items-center gap-2.5 rounded-md px-2.5 py-2 text-[13px] text-foreground aria-selected:bg-muted"
-              >
-                <Bot className="h-3.5 w-3.5 text-muted-foreground" />
-                <span>AI ERP Assistant</span>
               </Command.Item>
               {can("roles.manage") && (
                 <Command.Item

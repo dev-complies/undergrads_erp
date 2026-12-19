@@ -26,6 +26,7 @@ export default async function DashboardLayout({
   return (
     <AppShell
       session={session}
+      workspace={store}
       notifications={notifications}
       employees={employees}
       departments={departments}

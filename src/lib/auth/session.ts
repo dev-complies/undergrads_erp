@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { isDemoMode } from "@/lib/supabase/config";
@@ -8,7 +9,7 @@ import type { PermissionCode, SessionContext } from "@/types/database";
 
 export const DEMO_SESSION_COOKIE = "ug_demo_user";
 
-export async function getSession(): Promise<SessionContext | null> {
+export const getSession = cache(async (): Promise<SessionContext | null> => {
   if (isDemoMode()) {
     const cookieStore = await cookies();
     const demoUserId = cookieStore.get(DEMO_SESSION_COOKIE)?.value;
@@ -58,16 +59,17 @@ export async function getSession(): Promise<SessionContext | null> {
 
     if (!membership) return null;
 
-    const { data: employee } = await supabase
-      .from("employees")
-      .select("id, full_name, work_email, avatar_url")
-      .eq("membership_id", membership.id)
-      .maybeSingle();
-
-    const { data: memberRoles } = await supabase
-      .from("membership_roles")
-      .select("role:roles(*, role_permissions(permission:permissions(code)))")
-      .eq("membership_id", membership.id);
+    const [{ data: employee }, { data: memberRoles }] = await Promise.all([
+      supabase
+        .from("employees")
+        .select("id, full_name, work_email, avatar_url")
+        .eq("membership_id", membership.id)
+        .maybeSingle(),
+      supabase
+        .from("membership_roles")
+        .select("role:roles(*, role_permissions(permission:permissions(code)))")
+        .eq("membership_id", membership.id),
+    ]);
 
     const rawRole = (memberRoles?.[0] as unknown as {
       role?: {
@@ -117,7 +119,7 @@ export async function getSession(): Promise<SessionContext | null> {
   } catch {
     return null;
   }
-}
+});
 
 export async function requireSession(): Promise<SessionContext> {
   const session = await getSession();

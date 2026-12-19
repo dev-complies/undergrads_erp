@@ -7,7 +7,6 @@ import { useTheme } from "next-themes";
 import {
   Activity,
   Bell,
-  Bot,
   Building2,
   HelpCircle,
   LayoutDashboard,
@@ -19,7 +18,6 @@ import {
   Settings,
   Shield,
   Sun,
-  TrendingUp,
   User,
   Users,
   X,
@@ -29,6 +27,11 @@ import { cn, getInitials } from "@/lib/utils";
 import { formatRelativeTime } from "@/lib/date";
 import { BrandMark } from "@/components/shared/brand-mark";
 import { CommandPalette } from "@/components/layout/command-palette";
+import {
+  GalleryViewport,
+  isGalleryRoute,
+} from "@/components/layout/gallery-viewport";
+import type { WorkspaceSnapshot } from "@/lib/data/workspace";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import {
   DropdownMenu,
@@ -53,6 +56,7 @@ import type {
 
 interface AppShellProps {
   session: SessionContext;
+  workspace: WorkspaceSnapshot;
   notifications: NotificationItem[];
   employees: Pick<Employee, "id" | "full_name" | "designation" | "employee_code">[];
   departments: Pick<Department, "id" | "name" | "code">[];
@@ -69,13 +73,14 @@ interface NavTab {
 
 export function AppShell({
   session,
+  workspace,
   notifications,
   employees,
   departments,
   children,
 }: AppShellProps) {
   const pathname = usePathname();
-  const router = useRouter();
+  useRouter();
   const { theme, setTheme } = useTheme();
   const mounted = React.useSyncExternalStore(
     () => () => {},
@@ -85,6 +90,9 @@ export function AppShell({
 
   const [mobileOpen, setMobileOpen] = React.useState(false);
   const [commandOpen, setCommandOpen] = React.useState(false);
+  const [slideDirection, setSlideDirection] = React.useState<
+    "next" | "prev" | "none"
+  >("none");
 
   const unreadCount = notifications.filter((n) => !n.read_at).length;
 
@@ -110,17 +118,6 @@ export function AppShell({
         badge: employees.length,
       },
       { label: "Departments", href: "/departments", icon: Building2 },
-      {
-        label: "Forecasting",
-        href: "/forecasting",
-        icon: TrendingUp,
-        permission: "employees.read",
-      },
-      {
-        label: "AI Assistant",
-        href: "/assistant",
-        icon: Bot,
-      },
       {
         label: "Roles",
         href: "/roles",
@@ -171,6 +168,35 @@ export function AppShell({
     visible: boolean;
   }>({ left: 0, width: 0, visible: false });
   const liquidTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const handleGalleryNav = React.useCallback(
+    (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
+      if (
+        e.metaKey ||
+        e.ctrlKey ||
+        e.shiftKey ||
+        e.altKey ||
+        e.button !== 0
+      ) {
+        return;
+      }
+      if (pathname === href) {
+        e.preventDefault();
+        return;
+      }
+      if (isGalleryRoute(pathname) && isGalleryRoute(href)) {
+        e.preventDefault();
+        const prevIdx = navTabs.findIndex((t) => isActive(t.href));
+        const nextIdx = navTabs.findIndex((t) => t.href === href);
+        setSlideDirection(
+          prevIdx !== -1 && nextIdx !== -1 && nextIdx < prevIdx ? "prev" : "next"
+        );
+        setHoverPill((prev) => ({ ...prev, visible: false }));
+        window.history.pushState(null, "", href);
+      }
+    },
+    [pathname, navTabs, isActive]
+  );
 
   const updatePill = React.useCallback(() => {
     const activeTab = navTabs.find((t) => isActive(t.href));
@@ -297,6 +323,8 @@ export function AppShell({
                 <Link
                   key={tab.href}
                   href={tab.href}
+                  prefetch={true}
+                  onClick={(e) => handleGalleryNav(e, tab.href)}
                   ref={(el) => {
                     tabRefs.current[tab.href] = el;
                   }}
@@ -542,10 +570,19 @@ export function AppShell({
       </aside>
 
       {/* Main Content */}
-      <main className="flex-1 w-full mx-auto max-w-[1360px] px-4 py-6 sm:px-6 lg:px-8 xl:pl-16">
-        <div key={pathname} className="animate-page-enter">
-          {children}
-        </div>
+      <main className="flex-1 w-full mx-auto max-w-[1360px] px-4 py-6 sm:px-6 lg:px-8 xl:pl-16 overflow-x-hidden">
+        {isGalleryRoute(pathname) ? (
+          <GalleryViewport
+            pathname={pathname}
+            direction={slideDirection}
+            session={session}
+            workspace={workspace}
+          />
+        ) : (
+          <div key={pathname} className="animate-page-enter">
+            {children}
+          </div>
+        )}
       </main>
 
       {/* Mobile Navigation Drawer */}

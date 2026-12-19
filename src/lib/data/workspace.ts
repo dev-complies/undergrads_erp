@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { isDemoMode } from "@/lib/supabase/config";
 import { getDemoStore, appendDemoAuditLog } from "@/lib/demo/store";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
@@ -28,7 +29,7 @@ export interface WorkspaceSnapshot {
   auditLogs: AuditLog[];
 }
 
-export async function getWorkspaceData(
+export const getWorkspaceData = cache(async function getWorkspaceData(
   session: SessionContext
 ): Promise<WorkspaceSnapshot> {
   if (isDemoMode()) {
@@ -203,7 +204,7 @@ export async function getWorkspaceData(
     notifications: (notifRes.data ?? []) as NotificationItem[],
     auditLogs,
   };
-}
+});
 
 export async function recordAuditLog(
   session: SessionContext,

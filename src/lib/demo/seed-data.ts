@@ -76,7 +76,7 @@ export const DEMO_ROLES: Role[] = [
     organization_id: DEMO_ORG_ID,
     slug: "associate",
     name: "Associate",
-    description: "Access personal dashboard, team directory, AI assistant, and permitted profile fields.",
+    description: "Access personal dashboard, team directory, and permitted profile fields.",
     is_system: true,
     priority: 40,
     permissions: ["employees.read"],
