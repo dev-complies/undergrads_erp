@@ -5,6 +5,7 @@ import { hasPermission } from "@/lib/rbac/permissions";
 import { AdminDashboard } from "@/components/dashboard/admin-dashboard";
 import { EmployeeDashboard } from "@/components/dashboard/employee-dashboard";
 import { EmployeeDirectoryClient } from "@/components/employees/employee-directory-client";
+import { EmployeeProfileClient } from "@/components/employees/employee-profile-client";
 import { DepartmentsClient } from "@/components/departments/departments-client";
 import { RolesClient } from "@/components/roles/roles-client";
 import { NotificationsClient } from "@/components/notifications/notifications-client";
@@ -21,6 +22,7 @@ export const GALLERY_ROUTES = [
   "/notifications",
   "/activity-log",
   "/settings",
+  "/profile",
 ] as const;
 
 export function isGalleryRoute(pathname: string): boolean {
@@ -154,6 +156,24 @@ export function GalleryViewport({
         initialSettings={workspace.settings}
       />
     );
+  } else if (pathname === "/profile") {
+    const employee = workspace.employees.find(
+      (e) => e.id === session.employee_id
+    );
+    if (employee) {
+      content = (
+        <EmployeeProfileClient
+          initialEmployee={employee}
+          departments={workspace.departments}
+          roles={workspace.roles}
+          allEmployees={workspace.employees}
+          permissions={session.permissions}
+          isSuperAdmin={session.role.slug === "super_admin"}
+          isOwnProfile={true}
+          timezone={workspace.settings.timezone}
+        />
+      );
+    }
   }
 
   return (

@@ -169,6 +169,19 @@ export function AppShell({
   }>({ left: 0, width: 0, visible: false });
   const liquidTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
 
+  const navigateGallery = React.useCallback(
+    (href: string) => {
+      const prevIdx = navTabs.findIndex((t) => isActive(t.href));
+      const nextIdx = navTabs.findIndex((t) => t.href === href);
+      setSlideDirection(
+        prevIdx !== -1 && nextIdx !== -1 && nextIdx < prevIdx ? "prev" : "next"
+      );
+      setHoverPill((prev) => ({ ...prev, visible: false }));
+      window.history.pushState(null, "", href);
+    },
+    [navTabs, isActive]
+  );
+
   const handleGalleryNav = React.useCallback(
     (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
       if (
@@ -186,16 +199,38 @@ export function AppShell({
       }
       if (isGalleryRoute(pathname) && isGalleryRoute(href)) {
         e.preventDefault();
-        const prevIdx = navTabs.findIndex((t) => isActive(t.href));
-        const nextIdx = navTabs.findIndex((t) => t.href === href);
-        setSlideDirection(
-          prevIdx !== -1 && nextIdx !== -1 && nextIdx < prevIdx ? "prev" : "next"
-        );
-        setHoverPill((prev) => ({ ...prev, visible: false }));
-        window.history.pushState(null, "", href);
+        navigateGallery(href);
       }
     },
-    [pathname, navTabs, isActive]
+    [pathname, navigateGallery]
+  );
+
+  const handleContainerClickCapture = React.useCallback(
+    (e: React.MouseEvent<HTMLDivElement>) => {
+      if (
+        e.defaultPrevented ||
+        e.metaKey ||
+        e.ctrlKey ||
+        e.shiftKey ||
+        e.altKey ||
+        e.button !== 0
+      ) {
+        return;
+      }
+      if (!isGalleryRoute(pathname)) return;
+      const anchor = (e.target as HTMLElement | null)?.closest("a[href]");
+      if (!anchor) return;
+      const hrefAttr = anchor.getAttribute("href");
+      if (!hrefAttr || !hrefAttr.startsWith("/")) return;
+      const cleanHref = hrefAttr.split("?")[0].split("#")[0];
+      if (!isGalleryRoute(cleanHref)) return;
+      if (hrefAttr.includes("?")) return;
+      e.preventDefault();
+      if (pathname !== cleanHref) {
+        navigateGallery(cleanHref);
+      }
+    },
+    [pathname, navigateGallery]
   );
 
   const updatePill = React.useCallback(() => {
@@ -257,6 +292,7 @@ export function AppShell({
   return (
     <div
       data-role-theme={roleTheme}
+      onClickCapture={handleContainerClickCapture}
       className="min-h-screen flex flex-col bg-[#F5F6F8] dark:bg-[#0B0F14] text-foreground"
     >
       {/* Top Horizontal Navigation Bar */}
