@@ -1,0 +1,187 @@
+export type EmploymentType =
+  | "full_time"
+  | "part_time"
+  | "intern"
+  | "freelancer"
+  | "contract";
+
+export type EmploymentStatus =
+  | "active"
+  | "on_leave"
+  | "inactive"
+  | "terminated";
+
+export type InvitationStatus =
+  | "pending"
+  | "accepted"
+  | "revoked"
+  | "expired";
+
+export type RoleSlug =
+  | "super_admin"
+  | "associate"
+  | (string & {});
+
+export type PermissionCode =
+  | "dashboard.admin"
+  | "employees.read"
+  | "employees.create"
+  | "employees.update"
+  | "employees.deactivate"
+  | "employees.invite"
+  | "departments.manage"
+  | "roles.manage"
+  | "settings.manage"
+  | "announcements.manage"
+  | "audit_logs.read";
+
+export interface Organization {
+  id: string;
+  name: string;
+  slug: string;
+  logo_url: string | null;
+  email: string | null;
+  website_url: string | null;
+  office_address: string | null;
+  office_city: string | null;
+  office_country: string | null;
+  status: "active" | "suspended" | "archived";
+  created_at: string;
+  updated_at: string;
+}
+
+export interface OrganizationSettings {
+  id: string;
+  organization_id: string;
+  timezone: string;
+  date_format: string;
+  time_format: "12h" | "24h";
+  default_theme: "light" | "dark" | "system";
+  notify_on_employee_join: boolean;
+  notify_on_invitation_accepted: boolean;
+  notify_on_announcement: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface Department {
+  id: string;
+  organization_id: string;
+  name: string;
+  code: string;
+  description: string | null;
+  lead_membership_id: string | null;
+  status: "active" | "archived";
+  created_at: string;
+  updated_at: string;
+}
+
+export interface Permission {
+  code: PermissionCode;
+  module: string;
+  name: string;
+  description: string;
+}
+
+export interface Role {
+  id: string;
+  organization_id: string;
+  slug: RoleSlug;
+  name: string;
+  description: string | null;
+  is_system: boolean;
+  priority: number;
+  permissions: PermissionCode[];
+  created_at: string;
+  updated_at: string;
+}
+
+export interface Employee {
+  id: string;
+  organization_id: string;
+  membership_id: string | null;
+  employee_code: string;
+  full_name: string;
+  work_email: string;
+  phone: string | null;
+  avatar_url: string | null;
+  designation: string;
+  department_id: string | null;
+  reporting_manager_id: string | null;
+  joining_date: string;
+  employment_type: EmploymentType;
+  employment_status: EmploymentStatus;
+  role_id: string;
+  skills: string[];
+  bio: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface EmployeeInvitation {
+  id: string;
+  organization_id: string;
+  email: string;
+  full_name: string;
+  role_id: string;
+  department_id: string | null;
+  designation: string;
+  employment_type: EmploymentType;
+  token: string; // Only in-memory/demo; hashed in DB
+  status: InvitationStatus;
+  invited_by: string | null;
+  expires_at: string;
+  accepted_at: string | null;
+  created_at: string;
+}
+
+export interface Announcement {
+  id: string;
+  organization_id: string;
+  title: string;
+  content: string;
+  category: "general" | "policy" | "event" | "urgent";
+  is_pinned: boolean;
+  created_by: string | null;
+  created_by_name?: string;
+  published_at: string;
+  created_at: string;
+}
+
+export interface NotificationItem {
+  id: string;
+  organization_id: string;
+  recipient_membership_id: string;
+  title: string;
+  body: string;
+  category: "system" | "employee" | "announcement" | "security";
+  action_url: string | null;
+  read_at: string | null;
+  created_at: string;
+}
+
+export interface AuditLog {
+  id: string;
+  organization_id: string;
+  actor_membership_id: string | null;
+  actor_name: string;
+  action: string;
+  entity_type: string;
+  entity_id: string | null;
+  summary: string;
+  metadata: Record<string, string | number | boolean | null>;
+  created_at: string;
+}
+
+export interface SessionContext {
+  user_id: string;
+  membership_id: string;
+  organization_id: string;
+  email: string;
+  full_name: string;
+  avatar_url: string | null;
+  employee_id: string | null;
+  role: Role;
+  permissions: PermissionCode[];
+  is_demo: boolean;
+}

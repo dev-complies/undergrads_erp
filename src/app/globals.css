@@ -1,26 +1,319 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:is(.dark *));
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* Clean Neutral SaaS Light Surfaces + Electric Cyan Accent */
+  --background: #F8FAFC;
+  --foreground: #0F172A;
+  --surface: #FFFFFF;
+  --surface-foreground: #0F172A;
+  --sidebar: #F3F6F9;
+  --sidebar-foreground: #0F172A;
+  --muted: #EFF3F7;
+  --muted-foreground: #475569;
+  --subtle-foreground: #64748B;
+  --border: #E2E8F0;
+  --border-strong: #CBD5E1;
+  --input: #E2E8F0;
+  --ring: #007EA7;
+
+  /* Selective Primary Accent (defaults to Electric Cyan, overridden by [data-role-theme]) */
+  --primary: #007EA7;
+  --primary-hover: #005F80;
+  --primary-foreground: #FFFFFF;
+  --primary-subtle: rgba(0, 126, 167, 0.10);
+
+  /* Role-adaptive Hero & Pill Tokens */
+  --nav-pill-bg: linear-gradient(135deg, #003E5C 0%, #001F2E 100%);
+  --nav-pill-shadow: rgba(0, 126, 167, 0.38);
+  --hero-card-bg: radial-gradient(circle at 85% 15%, rgba(0, 194, 255, 0.22), transparent 55%), linear-gradient(155deg, #002C40 0%, #001A26 100%);
+  --hero-card-accent: #7BEFFF;
+  --soft-card-bg: #DCEEF8;
+  --soft-card-fg: #001F2E;
+  --soft-card-muted: #005F80;
+  --dock-bg: #001F2E;
+
+  /* Semantic Status */
+  --success: #15803d;
+  --success-subtle: rgba(21, 128, 61, 0.10);
+  --warning: #b45309;
+  --warning-subtle: rgba(180, 83, 9, 0.10);
+  --danger: #dc2626;
+  --danger-subtle: rgba(220, 38, 38, 0.10);
+  --info: #007EA7;
+  --info-subtle: rgba(0, 126, 167, 0.10);
+  --gold: #b8860b;
+  --gold-subtle: rgba(229, 191, 89, 0.18);
+
+  --radius: 0.5rem;
+}
+
+.dark {
+  /* Clean Neutral Obsidian Dark Surfaces */
+  --background: #0B0F14;
+  --foreground: #F1F5F9;
+  --surface: #11161D;
+  --surface-foreground: #F1F5F9;
+  --sidebar: #0E1319;
+  --sidebar-foreground: #F1F5F9;
+  --muted: #1A222C;
+  --muted-foreground: #94A3B8;
+  --subtle-foreground: #64748B;
+  --border: #1E293B;
+  --border-strong: #334155;
+  --input: #1E293B;
+  --ring: #00C2FF;
+
+  /* Selective Primary Accent */
+  --primary: #00C2FF;
+  --primary-hover: #7BEFFF;
+  --primary-foreground: #001F2E;
+  --primary-subtle: rgba(0, 194, 255, 0.14);
+
+  /* Semantic Status */
+  --success: #4ade80;
+  --success-subtle: rgba(74, 222, 128, 0.12);
+  --warning: #fbbf24;
+  --warning-subtle: rgba(251, 191, 36, 0.12);
+  --danger: #f87171;
+  --danger-subtle: rgba(248, 113, 113, 0.14);
+  --info: #7BEFFF;
+  --info-subtle: rgba(123, 239, 255, 0.14);
+  --gold: #e5bf59;
+  --gold-subtle: rgba(229, 191, 89, 0.14);
+}
+
+/* ============================================================================
+   ROLE-BASED PALETTES
+   - Admin (Cherry Cola): #2B010B, #540012, #8F001A, #D4193C, #FF6B7A, #FFE7EA
+   - Manager (Electric Cyan): #001F2E, #003E5C, #007EA7, #00C2FF, #7BEFFF, #E6FCFF
+   - Employee & Intern (Emerald Green Luxury): #064E3B, #10B981, #34D399, #A7F3D0, #D1FAE5, #F0FDF4
+   ============================================================================ */
+
+[data-role-theme="admin"] {
+  --primary: #8F001A;
+  --primary-hover: #540012;
+  --primary-foreground: #FFFFFF;
+  --primary-subtle: #FFE7EA;
+  --ring: #8F001A;
+  --nav-pill-bg: linear-gradient(135deg, #540012 0%, #2B010B 100%);
+  --nav-pill-shadow: rgba(143, 0, 26, 0.40);
+  --hero-card-bg: radial-gradient(circle at 85% 15%, rgba(212, 25, 60, 0.28), transparent 55%), linear-gradient(155deg, #540012 0%, #2B010B 100%);
+  --hero-card-accent: #FF6B7A;
+  --soft-card-bg: #FFE7EA;
+  --soft-card-fg: #2B010B;
+  --soft-card-muted: #8F001A;
+  --dock-bg: #2B010B;
+}
+
+.dark [data-role-theme="admin"] {
+  --primary: #D4193C;
+  --primary-hover: #FF6B7A;
+  --primary-foreground: #FFFFFF;
+  --primary-subtle: rgba(212, 25, 60, 0.18);
+  --ring: #D4193C;
+  --soft-card-bg: #360712;
+  --soft-card-fg: #FFE7EA;
+  --soft-card-muted: #FF6B7A;
+}
+
+[data-role-theme="manager"] {
+  --primary: #007EA7;
+  --primary-hover: #003E5C;
+  --primary-foreground: #FFFFFF;
+  --primary-subtle: #E6FCFF;
+  --ring: #007EA7;
+  --nav-pill-bg: linear-gradient(135deg, #003E5C 0%, #001F2E 100%);
+  --nav-pill-shadow: rgba(0, 126, 167, 0.40);
+  --hero-card-bg: radial-gradient(circle at 85% 15%, rgba(0, 194, 255, 0.22), transparent 55%), linear-gradient(155deg, #003E5C 0%, #001F2E 100%);
+  --hero-card-accent: #7BEFFF;
+  --soft-card-bg: #E6FCFF;
+  --soft-card-fg: #001F2E;
+  --soft-card-muted: #007EA7;
+  --dock-bg: #001F2E;
+}
+
+.dark [data-role-theme="manager"] {
+  --primary: #00C2FF;
+  --primary-hover: #7BEFFF;
+  --primary-foreground: #001F2E;
+  --primary-subtle: rgba(0, 194, 255, 0.16);
+  --ring: #00C2FF;
+  --soft-card-bg: #0F2A3A;
+  --soft-card-fg: #E6FCFF;
+  --soft-card-muted: #7BEFFF;
+}
+
+[data-role-theme="employee"] {
+  --primary: #C24D33;
+  --primary-hover: #7A2E1E;
+  --primary-foreground: #FFFFFF;
+  --primary-subtle: #FFD6C2;
+  --ring: #C24D33;
+  --nav-pill-bg: linear-gradient(135deg, #7A2E1E 0%, #4A1A10 100%);
+  --nav-pill-shadow: rgba(194, 77, 51, 0.38);
+  --hero-card-bg: radial-gradient(circle at 85% 15%, rgba(255, 122, 89, 0.28), transparent 55%), linear-gradient(155deg, #7A2E1E 0%, #4A1A10 100%);
+  --hero-card-accent: #FFA98A;
+  --soft-card-bg: #FFD6C2;
+  --soft-card-fg: #4A1A10;
+  --soft-card-muted: #7A2E1E;
+  --dock-bg: #4A1A10;
+}
+
+.dark [data-role-theme="employee"] {
+  --primary: #FF7A59;
+  --primary-hover: #FFA98A;
+  --primary-foreground: #1C0A06;
+  --primary-subtle: rgba(255, 122, 89, 0.16);
+  --ring: #FF7A59;
+  --soft-card-bg: #3D170F;
+  --soft-card-fg: #FFF4EF;
+  --soft-card-muted: #FFA98A;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-surface: var(--surface);
+  --color-surface-foreground: var(--surface-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-subtle-foreground: var(--subtle-foreground);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-subtle: var(--primary-subtle);
+  --color-success: var(--success);
+  --color-success-subtle: var(--success-subtle);
+  --color-warning: var(--warning);
+  --color-warning-subtle: var(--warning-subtle);
+  --color-danger: var(--danger);
+  --color-danger-subtle: var(--danger-subtle);
+  --color-info: var(--info);
+  --color-info-subtle: var(--info-subtle);
+  --color-gold: var(--gold);
+  --color-gold-subtle: var(--gold-subtle);
+
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-display: var(--font-sora), var(--font-inter), ui-sans-serif, sans-serif;
+  --font-serif: var(--font-fraunces), Georgia, serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, monospace;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  * {
+    border-color: var(--border);
   }
 }
 
+html,
 body {
-  background: var(--background);
+  height: 100%;
+  background-color: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Subtle custom scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--subtle-foreground);
+}
+
+@keyframes pageEnter {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-page-enter {
+  animation: pageEnter 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes roleSlideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-14px);
+    filter: blur(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+  }
+}
+
+@keyframes roleSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+    filter: blur(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+  }
+}
+
+@keyframes cardSheen {
+  0% {
+    transform: translateX(-130%) skewX(-18deg);
+    opacity: 0;
+  }
+  25% {
+    opacity: 0.45;
+  }
+  100% {
+    transform: translateX(220%) skewX(-18deg);
+    opacity: 0;
+  }
+}
+
+.animate-role-down {
+  animation: roleSlideDown 380ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-role-up {
+  animation: roleSlideUp 380ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-card-sheen {
+  animation: cardSheen 650ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-page-enter,
+  .animate-role-down,
+  .animate-role-up,
+  .animate-card-sheen {
+    animation: none;
+  }
 }
