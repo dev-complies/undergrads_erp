@@ -34,7 +34,7 @@ export async function PATCH(request: Request) {
     }
     if (role.slug === "super_admin") {
       return NextResponse.json(
-        { error: "Super Admin permissions cannot be restricted." },
+        { error: "Admin permissions cannot be restricted." },
         { status: 400 }
       );
     }

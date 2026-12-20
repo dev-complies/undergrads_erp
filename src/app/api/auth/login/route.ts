@@ -61,7 +61,7 @@ export async function POST(request: Request) {
 
       if (employee.employment_status === "terminated" || employee.employment_status === "inactive") {
         return NextResponse.json(
-          { error: "Your account is deactivated. Contact HR or Super Admin." },
+          { error: "Your account is deactivated. Contact Admin." },
           { status: 403 }
         );
       }
@@ -125,7 +125,7 @@ export async function POST(request: Request) {
     if (!membership || membership.status !== "active") {
       await supabase.auth.signOut();
       return NextResponse.json(
-        { error: "Your account is deactivated. Contact Super Admin." },
+        { error: "Your account is deactivated. Contact Admin." },
         { status: 403 }
       );
     }

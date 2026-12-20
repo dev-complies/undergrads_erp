@@ -417,7 +417,7 @@ export function EmployeeProfileClient({
               <div>
                 <CardTitle>Professional Information</CardTitle>
                 <p className="text-xs text-muted-foreground mt-1">
-                  Administrative employment fields are restricted to HR and Super Admins.
+                  Administrative employment fields are restricted to Admins.
                 </p>
               </div>
               {canEditAdmin && (

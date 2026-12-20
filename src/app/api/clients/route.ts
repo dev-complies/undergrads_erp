@@ -22,7 +22,7 @@ export async function POST(request: Request) {
   }
   if (!hasPermission(session, "dashboard.admin")) {
     return NextResponse.json(
-      { error: "Only Super Admin can add new client sheets" },
+      { error: "Only Admin can add new client sheets" },
       { status: 403 }
     );
   }

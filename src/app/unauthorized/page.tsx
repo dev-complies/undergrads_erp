@@ -14,7 +14,7 @@ export default function UnauthorizedPage() {
             Access restricted
           </h1>
           <p className="text-xs text-muted-foreground leading-relaxed">
-            You do not have permission to view this page. Contact your Super Admin or HR administrator if you believe this is an error.
+            You do not have permission to view this page. Contact your Admin if you believe this is an error.
           </p>
         </div>
         <div className="flex justify-center gap-2 pt-1">

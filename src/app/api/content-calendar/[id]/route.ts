@@ -99,7 +99,7 @@ export async function DELETE(
   }
   if (!hasPermission(session, "dashboard.admin")) {
     return NextResponse.json(
-      { error: "Only Super Admin can delete calendar rows" },
+      { error: "Only Admin can delete calendar rows" },
       { status: 403 }
     );
   }

@@ -116,7 +116,7 @@ export function RolesClient({
                   <CardTitle>{selectedRole.name} Permissions</CardTitle>
                   <p className="text-xs text-muted-foreground mt-1">
                     {selectedRole.slug === "super_admin"
-                      ? "Super Admin retains full system access and cannot be restricted."
+                      ? "Admin retains full system access and cannot be restricted."
                       : "Toggle module permissions for this role."}
                   </p>
                 </div>

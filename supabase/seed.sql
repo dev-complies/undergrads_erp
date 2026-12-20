@@ -38,7 +38,7 @@ VALUES (
 
 -- Default System Roles (Super Admin & Associate)
 INSERT INTO public.roles (id, organization_id, slug, name, description, is_system, priority) VALUES
-  ('22222222-2222-4222-8222-222222222201', '11111111-1111-4111-8111-111111111111', 'super_admin', 'Super Admin', 'Complete system access, user management, and company settings.', true, 10),
+  ('22222222-2222-4222-8222-222222222201', '11111111-1111-4111-8111-111111111111', 'super_admin', 'Admin', 'Complete system access, user management, and company settings.', true, 10),
   ('22222222-2222-4222-8222-222222222202', '11111111-1111-4111-8111-111111111111', 'associate', 'Associate', 'Access personal dashboard, directory, and permitted profile fields.', true, 40)
 ON CONFLICT (organization_id, slug) DO NOTHING;
 

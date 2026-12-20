@@ -51,7 +51,7 @@ export const DEMO_ROLES: Role[] = [
     id: "role-super-admin",
     organization_id: DEMO_ORG_ID,
     slug: "super_admin",
-    name: "Super Admin",
+    name: "Admin",
     description: "Complete system access, user management, and company settings.",
     is_system: true,
     priority: 10,

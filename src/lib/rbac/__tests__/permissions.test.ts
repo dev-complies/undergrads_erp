@@ -28,7 +28,7 @@ function makeSession(overrides: Partial<SessionContext>): SessionContext {
 }
 
 describe("RBAC permissions engine", () => {
-  it("grants Super Admin all permissions implicitly", () => {
+  it("grants Admin all permissions implicitly", () => {
     const session = makeSession({ role: superAdminRole, permissions: [] });
     expect(hasPermission(session, "settings.manage")).toBe(true);
     expect(hasPermission(session, "roles.manage")).toBe(true);
