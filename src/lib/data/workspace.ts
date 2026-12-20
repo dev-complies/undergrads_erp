@@ -5,7 +5,10 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { hasPermission } from "@/lib/rbac/permissions";
 import type {
   Announcement,
+  AttendanceRecord,
   AuditLog,
+  Client,
+  ContentCalendarItem,
   Department,
   Employee,
   EmployeeInvitation,
@@ -27,6 +30,9 @@ export interface WorkspaceSnapshot {
   announcements: Announcement[];
   notifications: NotificationItem[];
   auditLogs: AuditLog[];
+  attendanceRecords: AttendanceRecord[];
+  clients: Client[];
+  contentCalendarItems: ContentCalendarItem[];
 }
 
 export const getWorkspaceData = cache(async function getWorkspaceData(
@@ -50,6 +56,13 @@ export const getWorkspaceData = cache(async function getWorkspaceData(
       auditLogs: hasPermission(session, "audit_logs.read")
         ? store.auditLogs
         : [],
+      attendanceRecords: hasPermission(session, "dashboard.admin")
+        ? store.attendanceRecords
+        : store.attendanceRecords.filter(
+            (a) => a.employee_id === session.employee_id
+          ),
+      clients: store.clients,
+      contentCalendarItems: store.contentCalendarItems,
     };
   }
 
@@ -67,6 +80,9 @@ export const getWorkspaceData = cache(async function getWorkspaceData(
     annRes,
     notifRes,
     auditRes,
+    attendanceRes,
+    clientsRes,
+    calendarRes,
   ] = await Promise.all([
     supabase.from("organizations").select("*").eq("id", orgId).single(),
     supabase
@@ -116,6 +132,23 @@ export const getWorkspaceData = cache(async function getWorkspaceData(
           .order("created_at", { ascending: false })
           .limit(50)
       : Promise.resolve({ data: [] }),
+    supabase
+      .from("attendance_records")
+      .select("*")
+      .eq("organization_id", orgId)
+      .order("attendance_date", { ascending: false }),
+    supabase
+      .from("clients")
+      .select("*")
+      .eq("organization_id", orgId)
+      .eq("status", "active")
+      .order("name", { ascending: true }),
+    supabase
+      .from("content_calendar_items")
+      .select("*")
+      .eq("organization_id", orgId)
+      .order("post_date", { ascending: true })
+      .order("sort_order", { ascending: true }),
   ]);
 
   const roles: Role[] = (rolesRes.data ?? []).map((r) => ({
@@ -203,6 +236,12 @@ export const getWorkspaceData = cache(async function getWorkspaceData(
     announcements,
     notifications: (notifRes.data ?? []) as NotificationItem[],
     auditLogs,
+    attendanceRecords: (attendanceRes.data ?? []).map((r) => ({
+      ...(r as AttendanceRecord),
+      total_hours: Number(r.total_hours ?? 0),
+    })),
+    clients: (clientsRes.data ?? []) as Client[],
+    contentCalendarItems: (calendarRes.data ?? []) as ContentCalendarItem[],
   };
 });
 

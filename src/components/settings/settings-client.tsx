@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useTheme } from "next-themes";
@@ -42,6 +43,7 @@ export function SettingsClient({
   initialOrganization,
   initialSettings,
 }: SettingsClientProps) {
+  const router = useRouter();
   const { setTheme } = useTheme();
   const [serverError, setServerError] = React.useState<string | null>(null);
 
@@ -72,6 +74,11 @@ export function SettingsClient({
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(values),
     });
+    if (res.status === 401) {
+      toast.error("Your session expired. Please sign in again.");
+      router.push("/login");
+      return;
+    }
     const data = await res.json();
     if (!res.ok) {
       setServerError(data.error || "Unable to save settings");
@@ -79,6 +86,7 @@ export function SettingsClient({
     }
     setTheme(values.default_theme);
     toast.success("Company settings updated");
+    router.refresh();
   }
 
   return (

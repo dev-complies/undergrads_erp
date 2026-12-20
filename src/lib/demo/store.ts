@@ -1,6 +1,9 @@
 import {
   DEMO_ANNOUNCEMENTS,
+  DEMO_ATTENDANCE,
   DEMO_AUDIT_LOGS,
+  DEMO_CLIENTS,
+  DEMO_CONTENT_CALENDAR,
   DEMO_DEPARTMENTS,
   DEMO_EMPLOYEES,
   DEMO_INVITATIONS,
@@ -11,7 +14,10 @@ import {
 } from "@/lib/demo/seed-data";
 import type {
   Announcement,
+  AttendanceRecord,
   AuditLog,
+  Client,
+  ContentCalendarItem,
   Department,
   Employee,
   EmployeeInvitation,
@@ -31,6 +37,9 @@ export interface DemoStoreState {
   announcements: Announcement[];
   notifications: NotificationItem[];
   auditLogs: AuditLog[];
+  attendanceRecords: AttendanceRecord[];
+  clients: Client[];
+  contentCalendarItems: ContentCalendarItem[];
   credentials: Record<string, string>;
 }
 
@@ -50,6 +59,9 @@ function createInitialState(): DemoStoreState {
     announcements: structuredClone(DEMO_ANNOUNCEMENTS),
     notifications: structuredClone(DEMO_NOTIFICATIONS),
     auditLogs: structuredClone(DEMO_AUDIT_LOGS),
+    attendanceRecords: structuredClone(DEMO_ATTENDANCE),
+    clients: structuredClone(DEMO_CLIENTS),
+    contentCalendarItems: structuredClone(DEMO_CONTENT_CALENDAR),
     credentials,
   };
 }

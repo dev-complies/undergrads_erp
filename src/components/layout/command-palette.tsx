@@ -7,6 +7,8 @@ import {
   Activity,
   Bell,
   Building2,
+  CalendarCheck,
+  CalendarDays,
   HelpCircle,
   LayoutDashboard,
   Search,
@@ -93,6 +95,20 @@ export function CommandPalette({
               >
                 <LayoutDashboard className="h-3.5 w-3.5 text-muted-foreground" />
                 <span>Overview</span>
+              </Command.Item>
+              <Command.Item
+                onSelect={() => navigate("/attendance")}
+                className="flex cursor-pointer items-center gap-2.5 rounded-md px-2.5 py-2 text-[13px] text-foreground aria-selected:bg-muted"
+              >
+                <CalendarCheck className="h-3.5 w-3.5 text-muted-foreground" />
+                <span>Attendance</span>
+              </Command.Item>
+              <Command.Item
+                onSelect={() => navigate("/content-calendar")}
+                className="flex cursor-pointer items-center gap-2.5 rounded-md px-2.5 py-2 text-[13px] text-foreground aria-selected:bg-muted"
+              >
+                <CalendarDays className="h-3.5 w-3.5 text-muted-foreground" />
+                <span>Social Media Calendar</span>
               </Command.Item>
               <Command.Item
                 onSelect={() => navigate("/profile")}

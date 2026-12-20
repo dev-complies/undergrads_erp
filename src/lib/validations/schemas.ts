@@ -114,3 +114,30 @@ export const announcementSchema = z.object({
   category: z.enum(["general", "policy", "event", "urgent"]),
   is_pinned: z.boolean(),
 });
+
+export const attendancePunchSchema = z.object({
+  action: z.enum(["check_in", "check_out"]),
+  notes: z.string().trim().max(240).optional().or(z.literal("")),
+});
+
+export const createClientSchema = z.object({
+  name: z.string().trim().min(2, "Client name is required").max(80),
+  industry: z.string().trim().max(80).optional().or(z.literal("")),
+});
+
+export const contentCalendarItemSchema = z.object({
+  client_id: z.string().min(1, "Client is required"),
+  post_date: z.string().min(1, "Post date is required"),
+  topic: z.string().trim().min(2, "Topic is required").max(180),
+  content_type: z.enum(["Static post", "Carousel", "Reel", "Animation", "Story"]),
+  por_name: z.string().trim().min(1, "POR is required").max(80),
+  por_employee_id: z.string().optional().or(z.literal("")),
+  description: z.string().trim().max(1000).optional().or(z.literal("")),
+  publish_date: z.string().optional().or(z.literal("")),
+  status: z.enum(["Pending", "In Progress", "Approved", "Posted"]),
+  approved_by: z.string().trim().max(80).optional().or(z.literal("")),
+  reference_url: z.string().trim().max(500).optional().or(z.literal("")),
+  posted_by: z.string().trim().max(80).optional().or(z.literal("")),
+});
+
+export const updateContentCalendarItemSchema = contentCalendarItemSchema.partial();

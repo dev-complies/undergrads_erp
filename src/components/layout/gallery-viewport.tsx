@@ -11,11 +11,15 @@ import { RolesClient } from "@/components/roles/roles-client";
 import { NotificationsClient } from "@/components/notifications/notifications-client";
 import { AuditLogsClient } from "@/components/audit/audit-logs-client";
 import { SettingsClient } from "@/components/settings/settings-client";
+import { AttendanceClient } from "@/components/attendance/attendance-client";
+import { ContentCalendarClient } from "@/components/calendar/content-calendar-client";
 import type { WorkspaceSnapshot } from "@/lib/data/workspace";
 import type { SessionContext } from "@/types/database";
 
 export const GALLERY_ROUTES = [
   "/",
+  "/attendance",
+  "/content-calendar",
   "/employees",
   "/departments",
   "/roles",
@@ -92,6 +96,36 @@ export function GalleryViewport({
         />
       );
     }
+  } else if (pathname === "/attendance") {
+    const isAdmin = hasPermission(session, "dashboard.admin");
+    const superAdminRoleIds = new Set(
+      workspace.roles.filter((r) => r.slug === "super_admin").map((r) => r.id)
+    );
+    const visibleEmployees = isAdmin
+      ? workspace.employees.filter((e) => !superAdminRoleIds.has(e.role_id))
+      : workspace.employees;
+
+    content = (
+      <AttendanceClient
+        initialRecords={workspace.attendanceRecords}
+        employees={visibleEmployees}
+        currentEmployeeId={session.employee_id}
+        canViewAll={isAdmin}
+        timezone={workspace.settings.timezone}
+      />
+    );
+  } else if (pathname === "/content-calendar") {
+    const isAdmin = hasPermission(session, "dashboard.admin");
+    content = (
+      <ContentCalendarClient
+        initialClients={workspace.clients}
+        initialItems={workspace.contentCalendarItems}
+        employees={workspace.employees}
+        canManageClients={isAdmin}
+        canDeleteRows={isAdmin}
+        currentUserName={session.full_name}
+      />
+    );
   } else if (pathname === "/employees" && hasPermission(session, "employees.read")) {
     content = (
       <React.Suspense

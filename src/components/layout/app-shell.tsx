@@ -8,6 +8,8 @@ import {
   Activity,
   Bell,
   Building2,
+  CalendarCheck,
+  CalendarDays,
   HelpCircle,
   LayoutDashboard,
   LogOut,
@@ -110,6 +112,8 @@ export function AppShell({
     };
     const allNavTabs: NavTab[] = [
       { label: "Dashboard", href: "/", icon: LayoutDashboard },
+      { label: "Attendance", href: "/attendance", icon: CalendarCheck },
+      { label: "Calendar", href: "/content-calendar", icon: CalendarDays },
       {
         label: "Employees",
         href: "/employees",

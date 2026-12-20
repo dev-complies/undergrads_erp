@@ -185,3 +185,68 @@ export interface SessionContext {
   permissions: PermissionCode[];
   is_demo: boolean;
 }
+
+export type AttendanceStatus =
+  | "present"
+  | "half_day"
+  | "absent"
+  | "holiday"
+  | "checked_in";
+
+export interface AttendanceRecord {
+  id: string;
+  organization_id: string;
+  employee_id: string;
+  attendance_date: string;
+  check_in_at: string | null;
+  check_out_at: string | null;
+  total_hours: number;
+  status: AttendanceStatus;
+  notes: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface Client {
+  id: string;
+  organization_id: string;
+  name: string;
+  slug: string;
+  industry: string | null;
+  status: "active" | "archived";
+  created_at: string;
+  updated_at: string;
+}
+
+export type ContentType =
+  | "Static post"
+  | "Carousel"
+  | "Reel"
+  | "Animation"
+  | "Story";
+
+export type ContentStatus =
+  | "Pending"
+  | "In Progress"
+  | "Approved"
+  | "Posted";
+
+export interface ContentCalendarItem {
+  id: string;
+  organization_id: string;
+  client_id: string;
+  post_date: string;
+  topic: string;
+  content_type: ContentType;
+  por_name: string;
+  por_employee_id: string | null;
+  description: string;
+  publish_date: string | null;
+  status: ContentStatus;
+  approved_by: string | null;
+  reference_url: string | null;
+  posted_by: string | null;
+  sort_order: number;
+  created_at: string;
+  updated_at: string;
+}
