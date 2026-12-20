@@ -7,9 +7,15 @@ import {
   Building2,
   Calendar,
   Edit3,
+  Eye,
+  EyeOff,
+  Info,
+  Lock,
   Mail,
   Phone,
+  Save,
   Shield,
+  User,
   UserCheck,
   UserMinus,
 } from "lucide-react";
@@ -72,6 +78,13 @@ export function EmployeeProfileClient({
   const [skills, setSkills] = React.useState(employee.skills.join(", "));
   const [bio, setBio] = React.useState(employee.bio ?? "");
 
+  const [currentPassword, setCurrentPassword] = React.useState("");
+  const [newPassword, setNewPassword] = React.useState("");
+  const [confirmPassword, setConfirmPassword] = React.useState("");
+  const [showCurrentPw, setShowCurrentPw] = React.useState(false);
+  const [showNewPw, setShowNewPw] = React.useState(false);
+  const [savingAll, setSavingAll] = React.useState(false);
+
   const can = (perm: PermissionCode) =>
     isSuperAdmin || permissions.includes(perm);
 
@@ -114,6 +127,55 @@ export function EmployeeProfileClient({
     }
   }
 
+  async function handleSaveMyProfile(e: React.FormEvent) {
+    e.preventDefault();
+    setSavingAll(true);
+    try {
+      const profileRes = await fetch(`/api/employees/${employee.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          mode: "personal",
+          phone,
+          skills,
+          bio,
+        }),
+      });
+      const profileData = await profileRes.json();
+      if (!profileRes.ok) {
+        toast.error(profileData.error || "Unable to update profile");
+        return;
+      }
+      setEmployee(profileData.employee);
+
+      if (currentPassword || newPassword || confirmPassword) {
+        const pwRes = await fetch("/api/auth/change-password", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            currentPassword,
+            newPassword,
+            confirmPassword,
+          }),
+        });
+        const pwData = await pwRes.json();
+        if (!pwRes.ok) {
+          toast.error(pwData.error || "Unable to update password");
+          return;
+        }
+        setCurrentPassword("");
+        setNewPassword("");
+        setConfirmPassword("");
+        toast.success("Profile and password updated");
+        return;
+      }
+
+      toast.success("Profile updated");
+    } finally {
+      setSavingAll(false);
+    }
+  }
+
   async function handleToggleStatus() {
     const action =
       employee.employment_status === "terminated" ? "reactivate" : "deactivate";
@@ -150,39 +212,42 @@ export function EmployeeProfileClient({
         </div>
       )}
 
-      {/* Profile Header */}
-      <div className="rounded-lg border border-border bg-surface p-5">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div className="flex items-center gap-4 min-w-0">
-            <Avatar className="h-14 w-14 shrink-0">
-              <AvatarFallback className="text-base font-semibold">
+      {/* Profile Header with Banner */}
+      <div className="rounded-2xl border border-border bg-surface overflow-hidden">
+        <div
+          className="h-28 sm:h-32 px-5 pt-4 flex items-start justify-end"
+          style={{ background: "var(--hero-card-bg)" }}
+        >
+          <span className="inline-flex items-center rounded-full border border-white/20 bg-black/25 px-3 py-1 font-mono text-[11px] font-medium text-white backdrop-blur-sm">
+            ID: {employee.employee_code}
+          </span>
+        </div>
+
+        <div className="px-5 pb-5 -mt-10 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <div className="flex items-end gap-4 min-w-0">
+            <Avatar className="h-20 w-20 rounded-2xl border-4 border-surface shadow-md shrink-0">
+              <AvatarFallback className="rounded-2xl bg-primary text-primary-foreground text-xl font-semibold">
                 {getInitials(employee.full_name)}
               </AvatarFallback>
             </Avatar>
-            <div className="min-w-0 space-y-1">
+            <div className="min-w-0 space-y-1.5 pt-2">
               <div className="flex items-center gap-2.5 flex-wrap">
-                <h1 className="font-display text-lg font-semibold tracking-tight text-foreground">
+                <h1 className="font-display text-xl font-semibold tracking-tight text-foreground">
                   {employee.full_name}
                 </h1>
                 <StatusBadge status={employee.employment_status} />
-                <Badge variant="outline" className="font-mono">
-                  {employee.employee_code}
-                </Badge>
               </div>
-              <p className="text-[13px] text-muted-foreground">
-                {employee.designation}
-                {department ? ` · ${department.name}` : ""}
-              </p>
-              <div className="flex items-center gap-4 text-xs text-subtle-foreground flex-wrap pt-0.5">
-                <span className="inline-flex items-center gap-1">
-                  <Mail className="h-3 w-3" />
-                  {employee.work_email}
-                </span>
-                <span className="inline-flex items-center gap-1">
-                  <Calendar className="h-3 w-3" />
-                  Joined{" "}
-                  {formatInCompanyTimezone(employee.joining_date, { timezone })}
-                </span>
+              <div className="flex items-center gap-2 flex-wrap text-xs">
+                {role && (
+                  <Badge variant="outline" className="gap-1">
+                    <Shield className="h-3 w-3 text-primary" />
+                    {role.name}
+                  </Badge>
+                )}
+                <Badge variant="outline">{employee.designation}</Badge>
+                {department && (
+                  <Badge variant="outline">{department.name}</Badge>
+                )}
               </div>
             </div>
           </div>
@@ -225,7 +290,178 @@ export function EmployeeProfileClient({
         </div>
       </div>
 
-      {/* Profile Sections */}
+      {isOwnProfile && (
+        <form onSubmit={(e) => void handleSaveMyProfile(e)} className="space-y-5">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            {/* Personal Information */}
+            <Card className="rounded-2xl">
+              <CardHeader>
+                <div className="flex items-center gap-2">
+                  <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary-subtle text-primary">
+                    <User className="h-3.5 w-3.5" />
+                  </span>
+                  <div>
+                    <CardTitle>Personal Information</CardTitle>
+                    <p className="text-[11px] text-muted-foreground">
+                      Update your contact details, skills, and bio
+                    </p>
+                  </div>
+                </div>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="space-y-1.5">
+                  <Label>Full Name</Label>
+                  <Input value={employee.full_name} disabled />
+                </div>
+                <div className="space-y-1.5">
+                  <Label>Email Address</Label>
+                  <Input value={employee.work_email} disabled />
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div className="space-y-1.5">
+                    <Label htmlFor="my-phone">Phone Number</Label>
+                    <Input
+                      id="my-phone"
+                      value={phone}
+                      onChange={(e) => setPhone(e.target.value)}
+                      placeholder="+91 98765 43210"
+                    />
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label>Joined</Label>
+                    <Input
+                      value={formatInCompanyTimezone(employee.joining_date, {
+                        timezone,
+                      })}
+                      disabled
+                    />
+                  </div>
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="my-skills">Skills</Label>
+                  <Input
+                    id="my-skills"
+                    value={skills}
+                    onChange={(e) => setSkills(e.target.value)}
+                    placeholder="Video Editing, Reels, Branding"
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="my-bio">Short Bio</Label>
+                  <Textarea
+                    id="my-bio"
+                    rows={3}
+                    value={bio}
+                    onChange={(e) => setBio(e.target.value)}
+                    placeholder="Tell your team what you work on..."
+                  />
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Security & Authentication */}
+            <Card className="rounded-2xl">
+              <CardHeader>
+                <div className="flex items-center gap-2">
+                  <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary-subtle text-primary">
+                    <Lock className="h-3.5 w-3.5" />
+                  </span>
+                  <div>
+                    <CardTitle>Security &amp; Authentication</CardTitle>
+                    <p className="text-[11px] text-muted-foreground">
+                      Change your login password and manage access security
+                    </p>
+                  </div>
+                </div>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="rounded-xl border border-primary/25 bg-primary-subtle/60 p-3 flex items-start gap-2.5 text-xs text-foreground">
+                  <Info className="h-4 w-4 text-primary shrink-0 mt-0.5" />
+                  <p className="leading-relaxed">
+                    <strong>Password Change Optional:</strong> Leave all password fields blank if you only want to update your profile details.
+                  </p>
+                </div>
+
+                <div className="space-y-1.5">
+                  <Label htmlFor="cur-pw">Current Password</Label>
+                  <div className="relative">
+                    <Input
+                      id="cur-pw"
+                      type={showCurrentPw ? "text" : "password"}
+                      value={currentPassword}
+                      onChange={(e) => setCurrentPassword(e.target.value)}
+                      placeholder="Enter existing password"
+                      className="pr-9"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowCurrentPw((p) => !p)}
+                      className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground cursor-pointer"
+                      aria-label="Toggle current password"
+                    >
+                      {showCurrentPw ? (
+                        <EyeOff className="h-3.5 w-3.5" />
+                      ) : (
+                        <Eye className="h-3.5 w-3.5" />
+                      )}
+                    </button>
+                  </div>
+                </div>
+
+                <div className="space-y-1.5">
+                  <Label htmlFor="new-pw">New Password</Label>
+                  <div className="relative">
+                    <Input
+                      id="new-pw"
+                      type={showNewPw ? "text" : "password"}
+                      value={newPassword}
+                      onChange={(e) => setNewPassword(e.target.value)}
+                      placeholder="Minimum 8 characters"
+                      className="pr-9"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowNewPw((p) => !p)}
+                      className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground cursor-pointer"
+                      aria-label="Toggle new password"
+                    >
+                      {showNewPw ? (
+                        <EyeOff className="h-3.5 w-3.5" />
+                      ) : (
+                        <Eye className="h-3.5 w-3.5" />
+                      )}
+                    </button>
+                  </div>
+                </div>
+
+                <div className="space-y-1.5">
+                  <Label htmlFor="confirm-pw">Confirm New Password</Label>
+                  <Input
+                    id="confirm-pw"
+                    type="password"
+                    value={confirmPassword}
+                    onChange={(e) => setConfirmPassword(e.target.value)}
+                    placeholder="Repeat new password"
+                  />
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+
+          <div className="flex items-center justify-between rounded-2xl border border-border bg-surface px-5 py-3.5">
+            <p className="text-[11px] text-muted-foreground">
+              Profile updates and password changes are logged securely.
+            </p>
+            <Button type="submit" disabled={savingAll} className="rounded-full px-5">
+              <Save className="h-3.5 w-3.5" />
+              {savingAll ? "Saving..." : "Save Changes"}
+            </Button>
+          </div>
+        </form>
+      )}
+
+      {/* Profile Sections (Directory Detail View) */}
+      {!isOwnProfile && (
       <Tabs defaultValue="overview">
         <TabsList>
           <TabsTrigger value="overview">Overview</TabsTrigger>
@@ -528,6 +764,7 @@ export function EmployeeProfileClient({
           </Card>
         </TabsContent>
       </Tabs>
+      )}
 
       <EmployeeFormDialog
         open={editOpen}
