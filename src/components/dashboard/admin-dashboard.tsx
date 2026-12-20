@@ -38,7 +38,7 @@ interface AdminDashboardProps {
 
 const SEGMENT_COLORS = [
   "#007EA7",
-  "#001F2E",
+  "#38BDF8",
   "#00A8E8",
   "#3399B8",
   "#64748B",

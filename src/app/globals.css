@@ -50,19 +50,19 @@
 }
 
 .dark {
-  /* Clean Neutral Obsidian Dark Surfaces */
-  --background: #0B0F14;
-  --foreground: #F1F5F9;
-  --surface: #11161D;
-  --surface-foreground: #F1F5F9;
-  --sidebar: #0E1319;
-  --sidebar-foreground: #F1F5F9;
-  --muted: #1A222C;
+  /* Clean Neutral Obsidian Dark Surfaces (Linear / Vercel inspired) */
+  --background: #090B0F;
+  --foreground: #F8FAFC;
+  --surface: #11141B;
+  --surface-foreground: #F8FAFC;
+  --sidebar: #0D1016;
+  --sidebar-foreground: #F8FAFC;
+  --muted: #181C25;
   --muted-foreground: #94A3B8;
   --subtle-foreground: #64748B;
-  --border: #1E293B;
-  --border-strong: #334155;
-  --input: #1E293B;
+  --border: #1F2633;
+  --border-strong: #2E3749;
+  --input: #1A202C;
   --ring: #00C2FF;
 
   /* Selective Primary Accent */
@@ -108,14 +108,17 @@
 }
 
 .dark [data-role-theme="admin"] {
-  --primary: #D4193C;
-  --primary-hover: #FF6B7A;
+  --primary: #E11D48;
+  --primary-hover: #FB7185;
   --primary-foreground: #FFFFFF;
-  --primary-subtle: rgba(212, 25, 60, 0.18);
-  --ring: #D4193C;
-  --soft-card-bg: #360712;
-  --soft-card-fg: #FFE7EA;
-  --soft-card-muted: #FF6B7A;
+  --primary-subtle: rgba(225, 29, 72, 0.16);
+  --ring: #E11D48;
+  --nav-pill-bg: linear-gradient(135deg, #9F1239 0%, #4C0519 100%);
+  --nav-pill-shadow: rgba(225, 29, 72, 0.35);
+  --soft-card-bg: #2B0711;
+  --soft-card-fg: #FFE4E6;
+  --soft-card-muted: #FDA4AF;
+  --dock-bg: #1E060C;
 }
 
 [data-role-theme="manager"] {
@@ -162,14 +165,17 @@
 }
 
 .dark [data-role-theme="employee"] {
-  --primary: #FF7A59;
-  --primary-hover: #FFA98A;
-  --primary-foreground: #1C0A06;
-  --primary-subtle: rgba(255, 122, 89, 0.16);
-  --ring: #FF7A59;
-  --soft-card-bg: #3D170F;
-  --soft-card-fg: #FFF4EF;
-  --soft-card-muted: #FFA98A;
+  --primary: #F97316;
+  --primary-hover: #FB923C;
+  --primary-foreground: #FFFFFF;
+  --primary-subtle: rgba(249, 115, 22, 0.16);
+  --ring: #F97316;
+  --nav-pill-bg: linear-gradient(135deg, #9A3412 0%, #431407 100%);
+  --nav-pill-shadow: rgba(249, 115, 22, 0.32);
+  --soft-card-bg: #2E1108;
+  --soft-card-fg: #FFEDD5;
+  --soft-card-muted: #FDBA74;
+  --dock-bg: #1E0B05;
 }
 
 @theme inline {
