@@ -640,3 +640,15 @@ export const DEMO_CONTENT_CALENDAR = [
     updated_at: "2026-12-01T06:00:00.000Z",
   },
 ];
+
+export const DEMO_MESSAGES = [
+  {
+    id: "msg-1",
+    organization_id: DEMO_ORG_ID,
+    sender_employee_id: "emp-1",
+    recipient_employee_id: "emp-associate",
+    body: "Hey Siddharth, please update the MOON December reel brief before 4 PM.",
+    read_at: null,
+    created_at: "2026-12-20T05:30:00.000Z",
+  },
+];

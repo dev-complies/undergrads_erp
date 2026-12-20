@@ -10,6 +10,7 @@ import {
   CalendarDays,
   HelpCircle,
   LayoutDashboard,
+  MessageCircle,
   Search,
   Settings,
   Shield,
@@ -108,6 +109,13 @@ export function CommandPalette({
               >
                 <CalendarDays className="h-3.5 w-3.5 text-muted-foreground" />
                 <span>Social Media Calendar</span>
+              </Command.Item>
+              <Command.Item
+                onSelect={() => navigate("/messenger")}
+                className="flex cursor-pointer items-center gap-2.5 rounded-md px-2.5 py-2 text-[13px] text-foreground aria-selected:bg-muted"
+              >
+                <MessageCircle className="h-3.5 w-3.5 text-muted-foreground" />
+                <span>Team Messenger</span>
               </Command.Item>
               <Command.Item
                 onSelect={() => navigate("/profile")}

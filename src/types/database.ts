@@ -250,3 +250,13 @@ export interface ContentCalendarItem {
   created_at: string;
   updated_at: string;
 }
+
+export interface DirectMessage {
+  id: string;
+  organization_id: string;
+  sender_employee_id: string;
+  recipient_employee_id: string;
+  body: string;
+  read_at: string | null;
+  created_at: string;
+}

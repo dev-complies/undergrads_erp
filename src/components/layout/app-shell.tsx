@@ -13,6 +13,7 @@ import {
   LayoutDashboard,
   LogOut,
   Menu,
+  MessageCircle,
   Moon,
   Plus,
   Search,
@@ -96,6 +97,10 @@ export function AppShell({
   >("none");
 
   const unreadCount = notifications.filter((n) => !n.read_at).length;
+  const unreadMessagesCount = workspace.directMessages.filter(
+    (m) =>
+      m.recipient_employee_id === session.employee_id && !m.read_at
+  ).length;
 
   const can = (perm?: PermissionCode) => {
     if (!perm) return true;
@@ -113,6 +118,12 @@ export function AppShell({
       { label: "Dashboard", href: "/", icon: LayoutDashboard },
       { label: "Attendance", href: "/attendance", icon: CalendarCheck },
       { label: "Calendar", href: "/content-calendar", icon: CalendarDays },
+      {
+        label: "Messages",
+        href: "/messenger",
+        icon: MessageCircle,
+        badge: unreadMessagesCount > 0 ? unreadMessagesCount : undefined,
+      },
       {
         label: "Employees",
         href: "/employees",
@@ -146,7 +157,13 @@ export function AppShell({
       },
     ];
     return allNavTabs.filter((t) => canPerm(t.permission));
-  }, [session.role.slug, session.permissions, employees.length, unreadCount]);
+  }, [
+    session.role.slug,
+    session.permissions,
+    employees.length,
+    unreadCount,
+    unreadMessagesCount,
+  ]);
 
   const isActive = React.useCallback(
     (href: string) => {

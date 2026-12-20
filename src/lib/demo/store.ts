@@ -7,6 +7,7 @@ import {
   DEMO_DEPARTMENTS,
   DEMO_EMPLOYEES,
   DEMO_INVITATIONS,
+  DEMO_MESSAGES,
   DEMO_NOTIFICATIONS,
   DEMO_ORGANIZATION,
   DEMO_ROLES,
@@ -19,6 +20,7 @@ import type {
   Client,
   ContentCalendarItem,
   Department,
+  DirectMessage,
   Employee,
   EmployeeInvitation,
   NotificationItem,
@@ -40,6 +42,7 @@ export interface DemoStoreState {
   attendanceRecords: AttendanceRecord[];
   clients: Client[];
   contentCalendarItems: ContentCalendarItem[];
+  directMessages: DirectMessage[];
   credentials: Record<string, string>;
 }
 
@@ -62,6 +65,7 @@ function createInitialState(): DemoStoreState {
     attendanceRecords: structuredClone(DEMO_ATTENDANCE),
     clients: structuredClone(DEMO_CLIENTS),
     contentCalendarItems: structuredClone(DEMO_CONTENT_CALENDAR),
+    directMessages: structuredClone(DEMO_MESSAGES),
     credentials,
   };
 }

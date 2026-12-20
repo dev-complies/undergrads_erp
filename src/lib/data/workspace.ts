@@ -10,6 +10,7 @@ import type {
   Client,
   ContentCalendarItem,
   Department,
+  DirectMessage,
   Employee,
   EmployeeInvitation,
   NotificationItem,
@@ -33,6 +34,7 @@ export interface WorkspaceSnapshot {
   attendanceRecords: AttendanceRecord[];
   clients: Client[];
   contentCalendarItems: ContentCalendarItem[];
+  directMessages: DirectMessage[];
 }
 
 export const getWorkspaceData = cache(async function getWorkspaceData(
@@ -63,6 +65,11 @@ export const getWorkspaceData = cache(async function getWorkspaceData(
           ),
       clients: store.clients,
       contentCalendarItems: store.contentCalendarItems,
+      directMessages: store.directMessages.filter(
+        (m) =>
+          m.sender_employee_id === session.employee_id ||
+          m.recipient_employee_id === session.employee_id
+      ),
     };
   }
 
@@ -83,6 +90,7 @@ export const getWorkspaceData = cache(async function getWorkspaceData(
     attendanceRes,
     clientsRes,
     calendarRes,
+    messagesRes,
   ] = await Promise.all([
     supabase.from("organizations").select("*").eq("id", orgId).single(),
     supabase
@@ -149,6 +157,16 @@ export const getWorkspaceData = cache(async function getWorkspaceData(
       .eq("organization_id", orgId)
       .order("post_date", { ascending: true })
       .order("sort_order", { ascending: true }),
+    session.employee_id
+      ? supabase
+          .from("direct_messages")
+          .select("*")
+          .eq("organization_id", orgId)
+          .or(
+            `sender_employee_id.eq.${session.employee_id},recipient_employee_id.eq.${session.employee_id}`
+          )
+          .order("created_at", { ascending: true })
+      : Promise.resolve({ data: [] }),
   ]);
 
   const roles: Role[] = (rolesRes.data ?? []).map((r) => ({
@@ -242,6 +260,7 @@ export const getWorkspaceData = cache(async function getWorkspaceData(
     })),
     clients: (clientsRes.data ?? []) as Client[],
     contentCalendarItems: (calendarRes.data ?? []) as ContentCalendarItem[],
+    directMessages: (messagesRes.data ?? []) as DirectMessage[],
   };
 });
 

@@ -141,3 +141,8 @@ export const contentCalendarItemSchema = z.object({
 });
 
 export const updateContentCalendarItemSchema = contentCalendarItemSchema.partial();
+
+export const sendMessageSchema = z.object({
+  recipient_employee_id: z.string().min(1, "Recipient is required"),
+  body: z.string().trim().min(1, "Message cannot be empty").max(2000),
+});

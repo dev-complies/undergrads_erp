@@ -12,6 +12,7 @@ import { AuditLogsClient } from "@/components/audit/audit-logs-client";
 import { SettingsClient } from "@/components/settings/settings-client";
 import { AttendanceClient } from "@/components/attendance/attendance-client";
 import { ContentCalendarClient } from "@/components/calendar/content-calendar-client";
+import { MessengerClient } from "@/components/messenger/messenger-client";
 import type { WorkspaceSnapshot } from "@/lib/data/workspace";
 import type { SessionContext } from "@/types/database";
 
@@ -19,6 +20,7 @@ export const GALLERY_ROUTES = [
   "/",
   "/attendance",
   "/content-calendar",
+  "/messenger",
   "/employees",
   "/roles",
   "/notifications",
@@ -122,6 +124,17 @@ export function GalleryViewport({
         canManageClients={isAdmin}
         canDeleteRows={isAdmin}
         currentUserName={session.full_name}
+      />
+    );
+  } else if (pathname === "/messenger") {
+    content = (
+      <MessengerClient
+        initialMessages={workspace.directMessages}
+        employees={workspace.employees}
+        currentEmployeeId={session.employee_id}
+        currentUserName={session.full_name}
+        currentRoleName={session.role.name}
+        timezone={workspace.settings.timezone}
       />
     );
   } else if (pathname === "/employees" && hasPermission(session, "employees.read")) {
