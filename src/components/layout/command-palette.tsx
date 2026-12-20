@@ -6,7 +6,6 @@ import { Command } from "cmdk";
 import {
   Activity,
   Bell,
-  Building2,
   CalendarCheck,
   CalendarDays,
   HelpCircle,
@@ -124,13 +123,6 @@ export function CommandPalette({
                 <Users className="h-3.5 w-3.5 text-muted-foreground" />
                 <span>Employee Directory</span>
               </Command.Item>
-              <Command.Item
-                onSelect={() => navigate("/departments")}
-                className="flex cursor-pointer items-center gap-2.5 rounded-md px-2.5 py-2 text-[13px] text-foreground aria-selected:bg-muted"
-              >
-                <Building2 className="h-3.5 w-3.5 text-muted-foreground" />
-                <span>Departments</span>
-              </Command.Item>
               {can("roles.manage") && (
                 <Command.Item
                   onSelect={() => navigate("/roles")}
@@ -189,27 +181,6 @@ export function CommandPalette({
                     <span>{emp.full_name}</span>
                     <span className="text-[11px] text-muted-foreground">
                       {emp.designation} · {emp.employee_code}
-                    </span>
-                  </Command.Item>
-                ))}
-              </Command.Group>
-            )}
-
-            {departments.length > 0 && (
-              <Command.Group
-                heading="Departments"
-                className="[&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:py-1.5 [&_[cmdk-group-heading]]:text-[11px] [&_[cmdk-group-heading]]:font-medium [&_[cmdk-group-heading]]:text-subtle-foreground"
-              >
-                {departments.map((dept) => (
-                  <Command.Item
-                    key={dept.id}
-                    value={`${dept.name} ${dept.code}`}
-                    onSelect={() => navigate(`/departments`)}
-                    className="flex cursor-pointer items-center justify-between rounded-md px-2.5 py-2 text-[13px] text-foreground aria-selected:bg-muted"
-                  >
-                    <span>{dept.name}</span>
-                    <span className="font-mono text-[11px] text-muted-foreground">
-                      {dept.code}
                     </span>
                   </Command.Item>
                 ))}

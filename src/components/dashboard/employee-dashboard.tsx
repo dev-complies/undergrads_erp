@@ -128,9 +128,6 @@ export function EmployeeDashboard({
               <Building2 className="h-3.5 w-3.5" />
               Department
             </span>
-            <Link href="/departments" className="hover:underline font-medium">
-              View
-            </Link>
           </div>
           <div className="mt-3 space-y-1.5">
             <div className="font-display text-xl font-semibold tracking-tight truncate">

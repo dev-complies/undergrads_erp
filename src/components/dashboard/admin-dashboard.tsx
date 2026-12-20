@@ -115,12 +115,6 @@ export function AdminDashboard({
               >
                 Directory
               </Link>
-              <Link
-                href="/departments"
-                className="rounded-full px-3 py-1 text-muted-foreground hover:text-foreground"
-              >
-                Departments
-              </Link>
             </div>
           </div>
         </div>
@@ -207,9 +201,6 @@ export function AdminDashboard({
               <Building2 className="h-3.5 w-3.5" />
               Departments
             </span>
-            <Link href="/departments" className="hover:underline font-medium">
-              Manage
-            </Link>
           </div>
           <div className="mt-3 space-y-2">
             <div className="font-display text-3xl font-semibold tracking-tight">

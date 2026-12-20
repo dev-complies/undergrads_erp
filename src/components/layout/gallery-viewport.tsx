@@ -6,7 +6,6 @@ import { AdminDashboard } from "@/components/dashboard/admin-dashboard";
 import { EmployeeDashboard } from "@/components/dashboard/employee-dashboard";
 import { EmployeeDirectoryClient } from "@/components/employees/employee-directory-client";
 import { EmployeeProfileClient } from "@/components/employees/employee-profile-client";
-import { DepartmentsClient } from "@/components/departments/departments-client";
 import { RolesClient } from "@/components/roles/roles-client";
 import { NotificationsClient } from "@/components/notifications/notifications-client";
 import { AuditLogsClient } from "@/components/audit/audit-logs-client";
@@ -21,7 +20,6 @@ export const GALLERY_ROUTES = [
   "/attendance",
   "/content-calendar",
   "/employees",
-  "/departments",
   "/roles",
   "/notifications",
   "/activity-log",
@@ -147,14 +145,6 @@ export function GalleryViewport({
           timezone={workspace.settings.timezone}
         />
       </React.Suspense>
-    );
-  } else if (pathname === "/departments") {
-    content = (
-      <DepartmentsClient
-        initialDepartments={workspace.departments}
-        employees={workspace.employees}
-        canManage={hasPermission(session, "departments.manage")}
-      />
     );
   } else if (pathname === "/roles" && hasPermission(session, "roles.manage")) {
     content = (

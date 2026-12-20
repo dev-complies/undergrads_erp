@@ -83,7 +83,6 @@ export function Sidebar({
           icon: Users,
           permission: "employees.read",
         },
-        { label: "Departments", href: "/departments", icon: Building2 },
         {
           label: "Roles & Permissions",
           href: "/roles",

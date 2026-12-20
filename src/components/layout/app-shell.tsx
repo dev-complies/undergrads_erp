@@ -7,7 +7,6 @@ import { useTheme } from "next-themes";
 import {
   Activity,
   Bell,
-  Building2,
   CalendarCheck,
   CalendarDays,
   HelpCircle,
@@ -121,7 +120,6 @@ export function AppShell({
         permission: "employees.read",
         badge: employees.length,
       },
-      { label: "Departments", href: "/departments", icon: Building2 },
       {
         label: "Roles",
         href: "/roles",
