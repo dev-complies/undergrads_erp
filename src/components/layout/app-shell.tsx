@@ -9,6 +9,7 @@ import {
   Bell,
   CalendarCheck,
   CalendarDays,
+  FileCheck2,
   HelpCircle,
   LayoutDashboard,
   LogOut,
@@ -102,6 +103,9 @@ export function AppShell({
     (m) =>
       m.recipient_employee_id === session.employee_id && !m.read_at
   ).length;
+  const pendingLeavesCount = workspace.leaveRequests.filter(
+    (l) => l.status === "Pending"
+  ).length;
 
   const can = (perm?: PermissionCode) => {
     if (!perm) return true;
@@ -118,6 +122,12 @@ export function AppShell({
     const allNavTabs: NavTab[] = [
       { label: "Dashboard", href: "/", icon: LayoutDashboard },
       { label: "Attendance", href: "/attendance", icon: CalendarCheck },
+      {
+        label: "Leaves",
+        href: "/leaves",
+        icon: FileCheck2,
+        badge: pendingLeavesCount > 0 ? pendingLeavesCount : undefined,
+      },
       { label: "Calendar", href: "/content-calendar", icon: CalendarDays },
       {
         label: "Messages",
@@ -164,6 +174,7 @@ export function AppShell({
     employees.length,
     unreadCount,
     unreadMessagesCount,
+    pendingLeavesCount,
   ]);
 
   const isActive = React.useCallback(

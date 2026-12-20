@@ -8,6 +8,7 @@ import {
   Bell,
   CalendarCheck,
   CalendarDays,
+  FileCheck2,
   HelpCircle,
   LayoutDashboard,
   MessageCircle,
@@ -102,6 +103,13 @@ export function CommandPalette({
               >
                 <CalendarCheck className="h-3.5 w-3.5 text-muted-foreground" />
                 <span>Attendance</span>
+              </Command.Item>
+              <Command.Item
+                onSelect={() => navigate("/leaves")}
+                className="flex cursor-pointer items-center gap-2.5 rounded-md px-2.5 py-2 text-[13px] text-foreground aria-selected:bg-muted"
+              >
+                <FileCheck2 className="h-3.5 w-3.5 text-muted-foreground" />
+                <span>Leave Application</span>
               </Command.Item>
               <Command.Item
                 onSelect={() => navigate("/content-calendar")}

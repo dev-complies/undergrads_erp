@@ -261,3 +261,29 @@ export interface DirectMessage {
   read_at: string | null;
   created_at: string;
 }
+
+export type LeaveType =
+  | "Annual Leave"
+  | "Casual Leave"
+  | "Sick Leave"
+  | "Maternity Leave"
+  | "Unpaid Leave";
+
+export type LeaveStatus = "Pending" | "Approved" | "Rejected" | "Cancelled";
+
+export interface LeaveRequest {
+  id: string;
+  organization_id: string;
+  employee_id: string;
+  leave_type: LeaveType;
+  start_date: string;
+  end_date: string;
+  days_count: number;
+  reason: string;
+  status: LeaveStatus;
+  reviewed_by: string | null;
+  reviewed_at: string | null;
+  review_note: string | null;
+  created_at: string;
+  updated_at: string;
+}

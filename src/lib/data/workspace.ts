@@ -13,6 +13,7 @@ import type {
   DirectMessage,
   Employee,
   EmployeeInvitation,
+  LeaveRequest,
   NotificationItem,
   Organization,
   OrganizationSettings,
@@ -35,6 +36,7 @@ export interface WorkspaceSnapshot {
   clients: Client[];
   contentCalendarItems: ContentCalendarItem[];
   directMessages: DirectMessage[];
+  leaveRequests: LeaveRequest[];
 }
 
 export const getWorkspaceData = cache(async function getWorkspaceData(
@@ -70,6 +72,11 @@ export const getWorkspaceData = cache(async function getWorkspaceData(
           m.sender_employee_id === session.employee_id ||
           m.recipient_employee_id === session.employee_id
       ),
+      leaveRequests: hasPermission(session, "dashboard.admin")
+        ? store.leaveRequests
+        : store.leaveRequests.filter(
+            (l) => l.employee_id === session.employee_id
+          ),
     };
   }
 
@@ -91,6 +98,7 @@ export const getWorkspaceData = cache(async function getWorkspaceData(
     clientsRes,
     calendarRes,
     messagesRes,
+    leavesRes,
   ] = await Promise.all([
     supabase.from("organizations").select("*").eq("id", orgId).single(),
     supabase
@@ -167,6 +175,11 @@ export const getWorkspaceData = cache(async function getWorkspaceData(
           )
           .order("created_at", { ascending: true })
       : Promise.resolve({ data: [] }),
+    supabase
+      .from("leave_requests")
+      .select("*")
+      .eq("organization_id", orgId)
+      .order("created_at", { ascending: false }),
   ]);
 
   const roles: Role[] = (rolesRes.data ?? []).map((r) => ({
@@ -261,6 +274,7 @@ export const getWorkspaceData = cache(async function getWorkspaceData(
     clients: (clientsRes.data ?? []) as Client[],
     contentCalendarItems: (calendarRes.data ?? []) as ContentCalendarItem[],
     directMessages: (messagesRes.data ?? []) as DirectMessage[],
+    leaveRequests: (leavesRes.data ?? []) as LeaveRequest[],
   };
 });
 

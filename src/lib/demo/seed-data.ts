@@ -652,3 +652,22 @@ export const DEMO_MESSAGES = [
     created_at: "2026-12-20T05:30:00.000Z",
   },
 ];
+
+export const DEMO_LEAVE_REQUESTS = [
+  {
+    id: "lv-1",
+    organization_id: DEMO_ORG_ID,
+    employee_id: "emp-associate",
+    leave_type: "Casual Leave" as const,
+    start_date: "2026-12-28",
+    end_date: "2026-12-29",
+    days_count: 2,
+    reason: "Family year-end travel",
+    status: "Pending" as const,
+    reviewed_by: null,
+    reviewed_at: null,
+    review_note: null,
+    created_at: "2026-12-19T08:00:00.000Z",
+    updated_at: "2026-12-19T08:00:00.000Z",
+  },
+];

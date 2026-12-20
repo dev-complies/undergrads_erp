@@ -13,12 +13,14 @@ import { SettingsClient } from "@/components/settings/settings-client";
 import { AttendanceClient } from "@/components/attendance/attendance-client";
 import { ContentCalendarClient } from "@/components/calendar/content-calendar-client";
 import { MessengerClient } from "@/components/messenger/messenger-client";
+import { LeavesClient } from "@/components/leaves/leaves-client";
 import type { WorkspaceSnapshot } from "@/lib/data/workspace";
 import type { SessionContext } from "@/types/database";
 
 export const GALLERY_ROUTES = [
   "/",
   "/attendance",
+  "/leaves",
   "/content-calendar",
   "/messenger",
   "/employees",
@@ -112,6 +114,15 @@ export function GalleryViewport({
         currentEmployeeId={session.employee_id}
         canViewAll={isAdmin}
         timezone={workspace.settings.timezone}
+      />
+    );
+  } else if (pathname === "/leaves") {
+    content = (
+      <LeavesClient
+        initialLeaves={workspace.leaveRequests}
+        employees={workspace.employees}
+        currentEmployeeId={session.employee_id}
+        isAdmin={hasPermission(session, "dashboard.admin")}
       />
     );
   } else if (pathname === "/content-calendar") {

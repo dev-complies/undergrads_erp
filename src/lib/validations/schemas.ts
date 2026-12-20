@@ -167,3 +167,30 @@ export const approvalSchema = z.object({
   employee_id: z.string().min(1, "Employee ID is required"),
   action: z.enum(["approve", "reject"]),
 });
+
+export const createLeaveSchema = z
+  .object({
+    leave_type: z.enum([
+      "Annual Leave",
+      "Casual Leave",
+      "Sick Leave",
+      "Maternity Leave",
+      "Unpaid Leave",
+    ]),
+    start_date: z.string().min(1, "Start date is required"),
+    end_date: z.string().min(1, "End date is required"),
+    reason: z
+      .string()
+      .trim()
+      .min(3, "Please describe why you need the leave")
+      .max(1000),
+  })
+  .refine((d) => d.end_date >= d.start_date, {
+    message: "End date must be on or after start date",
+    path: ["end_date"],
+  });
+
+export const reviewLeaveSchema = z.object({
+  action: z.enum(["approve", "reject", "cancel"]),
+  review_note: z.string().trim().max(500).optional().or(z.literal("")),
+});
