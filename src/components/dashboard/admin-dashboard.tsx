@@ -13,6 +13,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { StatusBadge } from "@/components/shared/status-badge";
+import { PendingApprovalsCard } from "@/components/employees/pending-approvals-card";
 import { getInitials } from "@/lib/utils";
 import { formatInCompanyTimezone, formatRelativeTime } from "@/lib/date";
 import type {
@@ -149,6 +150,9 @@ export function AdminDashboard({
           </Button>
         </div>
       </div>
+
+      {/* Pending Associate Signup Approvals */}
+      <PendingApprovalsCard employees={employees} />
 
       {/* 4-Card Asymmetric Hero Metric Row */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">

@@ -53,7 +53,13 @@ export const employeeCreateSchema = z.object({
     "freelancer",
     "contract",
   ]),
-  employment_status: z.enum(["active", "on_leave", "inactive", "terminated"]),
+  employment_status: z.enum([
+    "active",
+    "pending_approval",
+    "on_leave",
+    "inactive",
+    "terminated",
+  ]),
   role_id: z.string().min(1, "Application role is required"),
   skills: z.string().optional(),
   bio: z.string().max(600, "Bio cannot exceed 600 characters").optional(),
@@ -145,4 +151,19 @@ export const updateContentCalendarItemSchema = contentCalendarItemSchema.partial
 export const sendMessageSchema = z.object({
   recipient_employee_id: z.string().min(1, "Recipient is required"),
   body: z.string().trim().min(1, "Message cannot be empty").max(2000),
+});
+
+export const signupSchema = z.object({
+  full_name: z.string().trim().min(2, "Full name is required").max(100),
+  email: z.string().trim().email("Enter a valid personal or work email"),
+  designation: z.string().trim().min(2, "Role / designation is required").max(100),
+  password: z
+    .string()
+    .min(8, "Password must be at least 8 characters")
+    .max(72),
+});
+
+export const approvalSchema = z.object({
+  employee_id: z.string().min(1, "Employee ID is required"),
+  action: z.enum(["approve", "reject"]),
 });

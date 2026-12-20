@@ -3,6 +3,7 @@ import { cn } from "@/lib/utils";
 
 type StatusVariant =
   | "active"
+  | "pending_approval"
   | "inactive"
   | "on_leave"
   | "terminated"
@@ -17,6 +18,11 @@ const STATUS_MAP: Record<
   { label: string; variant: "success" | "warning" | "danger" | "info" | "default" | "outline"; dotClass: string }
 > = {
   active: { label: "Active", variant: "success", dotClass: "bg-success" },
+  pending_approval: {
+    label: "Pending Approval",
+    variant: "warning",
+    dotClass: "bg-warning",
+  },
   inactive: { label: "Inactive", variant: "default", dotClass: "bg-subtle-foreground" },
   on_leave: { label: "On Leave", variant: "warning", dotClass: "bg-warning" },
   terminated: { label: "Deactivated", variant: "danger", dotClass: "bg-danger" },

@@ -3,6 +3,7 @@ import { cookies } from "next/headers";
 import { loginSchema } from "@/lib/validations/schemas";
 import { isDemoMode } from "@/lib/supabase/config";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { appendDemoAuditLog, getDemoStore } from "@/lib/demo/store";
 import { DEMO_SESSION_COOKIE } from "@/lib/auth/session";
 
@@ -116,7 +117,8 @@ export async function POST(request: Request) {
     }
 
     // Verify membership status and portal-to-role match in Supabase
-    const { data: membership } = await supabase
+    const admin = createSupabaseAdminClient();
+    const { data: membership } = await admin
       .from("organization_memberships")
       .select("id, organization_id, status")
       .eq("user_id", data.user.id)
@@ -124,10 +126,11 @@ export async function POST(request: Request) {
 
     if (!membership || membership.status !== "active") {
       await supabase.auth.signOut();
-      return NextResponse.json(
-        { error: "Your account is deactivated. Contact Admin." },
-        { status: 403 }
-      );
+      const message =
+        membership?.status === "pending"
+          ? "Your account is pending Admin approval. You will be able to sign in once approved."
+          : "Your account is deactivated. Contact Admin.";
+      return NextResponse.json({ error: message }, { status: 403 });
     }
 
     const { data: memberRoles } = await supabase

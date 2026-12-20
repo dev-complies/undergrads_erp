@@ -27,6 +27,7 @@ import { EmptyState } from "@/components/shared/empty-state";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { EmployeeFormDialog } from "@/components/employees/employee-form-dialog";
 import { InviteEmployeeDialog } from "@/components/employees/invite-employee-dialog";
+import { PendingApprovalsCard } from "@/components/employees/pending-approvals-card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
@@ -279,6 +280,25 @@ export function EmployeeDirectoryClient({
           </>
         }
       />
+
+      {can("employees.update") && (
+        <PendingApprovalsCard
+          employees={employees}
+          onResolved={(empId, action) => {
+            setEmployees((prev) =>
+              prev.map((e) =>
+                e.id === empId
+                  ? {
+                      ...e,
+                      employment_status:
+                        action === "approve" ? "active" : "terminated",
+                    }
+                  : e
+              )
+            );
+          }}
+        />
+      )}
 
       <Tabs defaultValue="directory">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">

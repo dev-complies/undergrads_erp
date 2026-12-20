@@ -14,6 +14,7 @@ import { toast } from "sonner";
 import { cn, getInitials } from "@/lib/utils";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { isDemoMode } from "@/lib/supabase/config";
+import { enableLockscreenPush } from "@/components/shared/lockscreen-alerts";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -202,11 +203,12 @@ export function MessengerClient({
   }
 
   async function requestDesktopAlerts() {
-    if (typeof window === "undefined" || !("Notification" in window)) return;
-    const perm = await Notification.requestPermission();
+    const perm = await enableLockscreenPush();
     setNotifPermission(perm);
     if (perm === "granted") {
-      toast.success("Desktop message alerts enabled");
+      toast.success("Phone & desktop lockscreen alerts enabled");
+    } else if (perm === "denied") {
+      toast.error("Notification permission was blocked in browser settings");
     }
   }
 
@@ -244,10 +246,10 @@ export function MessengerClient({
               <Bell className="h-4 w-4 text-primary shrink-0" />
               <div className="min-w-0">
                 <p className="text-[11px] font-semibold text-foreground">
-                  Desktop Alerts
+                  Lockscreen Alerts
                 </p>
                 <p className="truncate text-[10px] text-muted-foreground">
-                  Allow alerts for new messages
+                  Tap Allow for phone &amp; desktop alerts
                 </p>
               </div>
             </div>

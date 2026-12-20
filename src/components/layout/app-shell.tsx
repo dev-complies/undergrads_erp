@@ -29,6 +29,7 @@ import { cn, getInitials } from "@/lib/utils";
 import { formatRelativeTime } from "@/lib/date";
 import { BrandMark } from "@/components/shared/brand-mark";
 import { CommandPalette } from "@/components/layout/command-palette";
+import { LockscreenAlerts } from "@/components/shared/lockscreen-alerts";
 import {
   GalleryViewport,
   isGalleryRoute,
@@ -315,6 +316,11 @@ export function AppShell({
       className="min-h-screen flex flex-col bg-[#F5F6F8] dark:bg-[#0B0F14] text-foreground"
     >
       {/* Top Horizontal Navigation Bar */}
+      <LockscreenAlerts
+        currentEmployeeId={session.employee_id}
+        currentMembershipId={session.membership_id}
+        employees={employees}
+      />
       <header className="sticky top-0 z-30 border-b border-border/70 bg-[#F5F6F8]/90 dark:bg-[#0B0F14]/90 backdrop-blur-md">
         <div className="mx-auto flex h-16 max-w-[1360px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
           {/* Left: Brand */}

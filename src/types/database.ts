@@ -7,6 +7,7 @@ export type EmploymentType =
 
 export type EmploymentStatus =
   | "active"
+  | "pending_approval"
   | "on_leave"
   | "inactive"
   | "terminated";

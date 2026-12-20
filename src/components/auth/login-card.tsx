@@ -100,11 +100,18 @@ export function LoginCard() {
   const redirectTo = searchParams.get("redirect") || "/";
 
   const [activeRole, setActiveRole] = React.useState<RolePortal>("admin");
+  const [authMode, setAuthMode] = React.useState<"signin" | "signup">("signin");
   const [direction, setDirection] = React.useState<1 | -1>(1);
   const [switchCount, setSwitchCount] = React.useState(0);
   const [showPassword, setShowPassword] = React.useState(false);
   const [keepSignedIn, setKeepSignedIn] = React.useState(true);
   const [serverError, setServerError] = React.useState<string | null>(null);
+  const [signupSuccess, setSignupSuccess] = React.useState<string | null>(null);
+  const [signupFullName, setSignupFullName] = React.useState("");
+  const [signupEmail, setSignupEmail] = React.useState("");
+  const [signupDesignation, setSignupDesignation] = React.useState("");
+  const [signupPassword, setSignupPassword] = React.useState("");
+  const [signingUp, setSigningUp] = React.useState(false);
   const [isMorphing, setIsMorphing] = React.useState(false);
   const morphTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -165,7 +172,11 @@ export function LoginCard() {
     setDirection(nextIndex >= prevIndex ? 1 : -1);
     setSwitchCount((c) => c + 1);
     setActiveRole(role);
+    if (role !== "associate") {
+      setAuthMode("signin");
+    }
     setServerError(null);
+    setSignupSuccess(null);
     setIsMorphing(true);
     if (morphTimerRef.current) clearTimeout(morphTimerRef.current);
     morphTimerRef.current = setTimeout(() => setIsMorphing(false), 380);
@@ -185,6 +196,7 @@ export function LoginCard() {
 
   async function onSubmit(values: LoginValues) {
     setServerError(null);
+    setSignupSuccess(null);
     try {
       const res = await fetch("/api/auth/login", {
         method: "POST",
@@ -201,6 +213,44 @@ export function LoginCard() {
       router.refresh();
     } catch {
       setServerError("Network error while signing in. Please try again.");
+    }
+  }
+
+  async function onSignupSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    setServerError(null);
+    setSignupSuccess(null);
+    setSigningUp(true);
+    try {
+      const res = await fetch("/api/auth/signup", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          full_name: signupFullName,
+          email: signupEmail,
+          designation: signupDesignation,
+          password: signupPassword,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setServerError(data.error || "Unable to complete sign up");
+        return;
+      }
+      setSignupSuccess(
+        data.message ||
+          "Account created! Waiting for Admin approval before you can sign in."
+      );
+      setSignupFullName("");
+      setSignupEmail("");
+      setSignupDesignation("");
+      setSignupPassword("");
+      setAuthMode("signin");
+      toast.success("Signup request sent to Admin");
+    } catch {
+      setServerError("Network error while creating account. Please try again.");
+    } finally {
+      setSigningUp(false);
     }
   }
 
@@ -354,12 +404,51 @@ export function LoginCard() {
       <section className="flex-1 flex flex-col justify-center p-7 md:px-11 md:py-12 bg-white rounded-b-[22px] md:rounded-bl-none md:rounded-r-[22px]">
         <div className="w-full space-y-5">
           <div
-            key={`header-${activeRole}`}
+            key={`header-${activeRole}-${authMode}`}
             className={direction === 1 ? "animate-role-up" : "animate-role-down"}
           >
-            <h2 className="text-[15px] font-semibold tracking-tight text-[#0F172A]">
-              Sign in to workspace
-            </h2>
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="text-[15px] font-semibold tracking-tight text-[#0F172A]">
+                {authMode === "signup" && activeRole === "associate"
+                  ? "Request workspace access"
+                  : "Sign in to workspace"}
+              </h2>
+              {activeRole === "associate" && (
+                <div className="inline-flex rounded-lg border border-black/[0.08] bg-[#F8FAFC] p-0.5 text-[11px]">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setAuthMode("signin");
+                      setServerError(null);
+                    }}
+                    className={cn(
+                      "rounded-md px-2.5 py-1 font-medium transition-colors cursor-pointer",
+                      authMode === "signin"
+                        ? "bg-white text-[#0F172A] shadow-xs"
+                        : "text-[#64748B] hover:text-[#0F172A]"
+                    )}
+                  >
+                    Sign In
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setAuthMode("signup");
+                      setServerError(null);
+                      setSignupSuccess(null);
+                    }}
+                    className={cn(
+                      "rounded-md px-2.5 py-1 font-medium transition-colors cursor-pointer",
+                      authMode === "signup"
+                        ? "bg-white text-[#0F172A] shadow-xs"
+                        : "text-[#64748B] hover:text-[#0F172A]"
+                    )}
+                  >
+                    Sign Up
+                  </button>
+                </div>
+              )}
+            </div>
             <p className="text-xs text-[#475569] mt-0.5 flex items-center gap-1.5">
               <span>Portal:</span>
               <span
@@ -375,6 +464,15 @@ export function LoginCard() {
             </p>
           </div>
 
+          {signupSuccess && (
+            <div
+              role="status"
+              className="rounded-lg border border-emerald-500/30 bg-emerald-50 px-3 py-2 text-xs text-emerald-800"
+            >
+              {signupSuccess}
+            </div>
+          )}
+
           {serverError && (
             <div
               role="alert"
@@ -384,6 +482,107 @@ export function LoginCard() {
             </div>
           )}
 
+          {authMode === "signup" && activeRole === "associate" ? (
+            <form onSubmit={(e) => void onSignupSubmit(e)} className="space-y-3">
+              <div className="space-y-1">
+                <label
+                  htmlFor="signup-name"
+                  className="text-xs font-medium text-[#475569]"
+                >
+                  Full Name
+                </label>
+                <input
+                  id="signup-name"
+                  type="text"
+                  required
+                  value={signupFullName}
+                  onChange={(e) => setSignupFullName(e.target.value)}
+                  placeholder="Riya Sharma"
+                  style={{
+                    backgroundColor: palette.inputBg,
+                    borderColor: palette.inputBorder,
+                  }}
+                  className="w-full h-9 rounded-[10px] border px-3 text-[13px] text-[#0F172A] placeholder:text-[#94A3B8] focus:bg-white focus:outline-none"
+                />
+              </div>
+
+              <div className="space-y-1">
+                <label
+                  htmlFor="signup-email"
+                  className="text-xs font-medium text-[#475569]"
+                >
+                  Personal or Work Email
+                </label>
+                <input
+                  id="signup-email"
+                  type="email"
+                  required
+                  value={signupEmail}
+                  onChange={(e) => setSignupEmail(e.target.value)}
+                  placeholder="you@gmail.com"
+                  style={{
+                    backgroundColor: palette.inputBg,
+                    borderColor: palette.inputBorder,
+                  }}
+                  className="w-full h-9 rounded-[10px] border px-3 text-[13px] text-[#0F172A] placeholder:text-[#94A3B8] focus:bg-white focus:outline-none"
+                />
+              </div>
+
+              <div className="space-y-1">
+                <label
+                  htmlFor="signup-designation"
+                  className="text-xs font-medium text-[#475569]"
+                >
+                  Role / Designation
+                </label>
+                <input
+                  id="signup-designation"
+                  type="text"
+                  required
+                  value={signupDesignation}
+                  onChange={(e) => setSignupDesignation(e.target.value)}
+                  placeholder="Video Editor, Social Media Manager..."
+                  style={{
+                    backgroundColor: palette.inputBg,
+                    borderColor: palette.inputBorder,
+                  }}
+                  className="w-full h-9 rounded-[10px] border px-3 text-[13px] text-[#0F172A] placeholder:text-[#94A3B8] focus:bg-white focus:outline-none"
+                />
+              </div>
+
+              <div className="space-y-1">
+                <label
+                  htmlFor="signup-password"
+                  className="text-xs font-medium text-[#475569]"
+                >
+                  Create Password
+                </label>
+                <input
+                  id="signup-password"
+                  type="password"
+                  required
+                  minLength={8}
+                  value={signupPassword}
+                  onChange={(e) => setSignupPassword(e.target.value)}
+                  placeholder="Minimum 8 characters"
+                  style={{
+                    backgroundColor: palette.inputBg,
+                    borderColor: palette.inputBorder,
+                  }}
+                  className="w-full h-9 rounded-[10px] border px-3 text-[13px] text-[#0F172A] placeholder:text-[#94A3B8] focus:bg-white focus:outline-none"
+                />
+              </div>
+
+              <button
+                type="submit"
+                disabled={signingUp}
+                style={{ backgroundColor: palette.dark }}
+                className="w-full h-10 rounded-[10px] text-white text-[13px] font-medium transition-all duration-300 hover:opacity-90 disabled:opacity-50 cursor-pointer"
+              >
+                {signingUp ? "Submitting..." : "Sign Up (Requires Admin Approval)"}
+              </button>
+            </form>
+          ) : (
           <form
             onSubmit={handleSubmit(onSubmit)}
             className="space-y-4"
@@ -492,6 +691,7 @@ export function LoginCard() {
               {isSubmitting ? "Signing in..." : `Sign In as ${selectedTab.label}`}
             </button>
           </form>
+          )}
         </div>
       </section>
     </div>

@@ -33,7 +33,13 @@ export const metadata: Metadata = {
     template: "%s · UnderGrads OS",
   },
   description:
-    "Internal operating system for UnderGrads Media — employee directory, access control, departments, and agency operations.",
+    "Internal operating system for UnderGrads Media — employee directory, access control, attendance, content calendar, and team messenger.",
+  manifest: "/manifest.json",
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "black-translucent",
+    title: "UnderGrads OS",
+  },
 };
 
 export default function RootLayout({
